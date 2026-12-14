@@ -13,7 +13,7 @@ assignees: ''
 
 ## Riferimenti
 * **Epica:** <Nome Epica>
-* **Requisito/i:** FR-XX
+* **Requisito/i:** RF-XX
 * **Cartella Spec:** `specs/<epica>/us-xx-nome/`
 
 ## Criteri di Accettazione (Acceptance Criteria)
