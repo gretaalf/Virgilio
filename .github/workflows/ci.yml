@@ -1,0 +1,45 @@
+name: Node.js CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      SUPER_SECRET: ${{ secrets.SUPER_SECRET }}
+      DB_URL: ${{ secrets.DB_URL }}
+
+    strategy:
+      matrix:
+        node-version: [22.x]
+
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        name: Use Node.js ${{ matrix.node-version }}
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+      - run: npm ci
+      - run: npm --prefix frontend ci
+      - run: npm run build
+      - run: npm test
+
+  # Decommentare quando saranno configurati Render e i relativi Secrets su GitHub
+  # deploy:
+  #   name: Deploy to Render
+  #   runs-on: ubuntu-latest
+  #   needs: test
+  #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  #   steps:
+  #     - name: Trigger deployment
+  #       uses: sws2apps/render-deployment@main
+  #       with:
+  #         serviceId: ${{ secrets.RENDER_ID }}
+  #         apiKey: ${{ secrets.RENDER_API_KEY }}
+  #         multipleDeployment: false
