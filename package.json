@@ -1,0 +1,28 @@
+{
+  "name": "virgilio",
+  "version": "1.0.0",
+  "description": "Piattaforma web full-stack con assistente virtuale vocale e testuale progettata per supportare le persone anziane (over 65) residenti nel Comune di Trento nella gestione della vita quotidiana e nell'accesso ai servizi comunali. Virgilio previene il rischio di esclusione dai servizi e isolamento sociale, offrendo un'interfaccia accessibile guidata da un assistente virtuale basato su LLM.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gretaalf/Virgilio.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/gretaalf/Virgilio/issues"
+  },
+  "homepage": "https://github.com/gretaalf/Virgilio#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
