@@ -44,13 +44,14 @@ Il dettaglio completo e lo stato di avanzamento sono mantenuti in [`docs/backlog
 ## 🌿 Git Workflow & Convenzioni di Progetto
 
 * **Branching (GitFlow):**
-  * `main`: ramo di produzione stabile; ogni merge attiva la pipeline CI/CD.
-  * `develop`: ramo di integrazione degli sprint.
-  * `feature/us-NN-slug`: ramo dedicato a ciascuna User Story, aperto da `develop` e reintegrato tramite Pull Request con code review obbligatoria di almeno un altro membro del team.
+  * `main`: Ramo di produzione stabile; ogni merge attiva la pipeline CI/CD.
+  * `develop`: Ramo di integrazione degli sprint.
+  * `feature/us-NN-slug`: Ramo dedicato a ciascuna User Story, aperto da `develop` e reintegrato tramite Pull Request con code review obbligatoria di almeno un altro membro del team.
+
 * **Specification Driven Development & TDD:**
   * Ogni epica ha un file `specs/<epica>/intent.md`; ogni User Story ha `spec.md` e `plan.md` approvati prima dello sviluppo.
   * I test di accettazione (`tests/<epica>/us-NN.test.js`) vengono scritti prima del codice citando esplicitamente gli ID `AC-USXX-YY`.
-  * **Conventional Commits:** tutti i commit seguono il formato `<tipo>: <descrizione>` (es. `feat:`, `fix:`, `test:`, `docs:`, `chore:`), aggiungendo il riferimento `(#issue)` quando il commit è legato a una User Story o a una modifica tracciata su GitHub.
+  * **Conventional Commits:** Tutti i commit seguono il formato `<tipo>: <descrizione>` (es. `feat:`, `fix:`, `test:`, `docs:`, `chore:`), aggiungendo il riferimento `(#issue)` quando il commit è legato a una User Story o a una modifica tracciata su GitHub.
 
 ---
 
