@@ -1,0 +1,9 @@
+# US-02 – Consultazione e modifica del profilo utente
+## User story
+Come utente autenticato, voglio consultare e modificare le informazioni del mio profilo in modo da mantenere i miei dati personali aggiornati.
+## Criteri di accettazione
+- AC-US02-01: Given un utente autenticato nella sezione "Il Mio Profilo" (MU-Fig.15), When la pagina viene caricata, Then il sistema restituisce 200 OK e visualizza i dati anagrafici ottenuti dai servizi statali (nome, cognome, codice fiscale, residenza) e i recapiti personali (email, numero di telefono).
+- AC-US02-02: Given la visualizzazione del profilo utente, When l'utente osserva o tenta di interagire con i dati anagrafici statali (nome, cognome, codice fiscale, residenza), Then tali campi risultano in sola lettura (readonly) lato UI e qualsiasi tentativo di sovrascrittura lato API viene ignorato o rifiutato (400 Bad Request / 403 Forbidden).
+- AC-US02-03: Given l'utente nella sezione "Recapiti Modificabili", When inserisce un nuovo indirizzo email e/o un nuovo numero di telefono (o rimuove quest'ultimo, essendo facoltativo), Then il sistema valida il formato dei dati inseriti (restituendo errore visivo e 400 Bad Request in caso di formato non valido).
+- AC-US02-04: Given modifiche valide ai recapiti personali, When l'utente preme "Salva Modifiche Profilo", Then il sistema mostra un riepilogo chiedendo conferma esplicita; se l'utente conferma, salva i dati (200 OK), mentre se annulla o non conferma, non applica alcuna modifica al profilo.
+- AC-US02-05: Given la conferma di salvataggio di un indirizzo email o di un numero di telefono già associati a un altro account, When il sistema verifica i vincoli di unicità, Then impedisce il salvataggio, restituisce 409 Conflict e mostra un messaggio di errore chiaro all'utente.
