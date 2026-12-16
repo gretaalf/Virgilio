@@ -1,6 +1,6 @@
 # AGENTS.md
-what: binding laws for agents working in this repo checkout. humans read doc/ instead. scope: every agent session with cwd in this repo.
+what: leggi vincolanti per gli agenti che lavorano in questo checkout del repository. gli umani leggono invece doc/. scope: ogni sessione di un agente con cwd in questo repository.
 
-## laws
-A1. Before reading, changing, or adding any doc in this repo, if you do not know which doc applies: read doc/00index.md first.
-A2. Agent-only files (AGENTS.md, doc/00index.md) must be written and updated in agent style: first line `what:` one-liner; numbered ID'd directives; key|value tables; no prose padding, no rationale, no wiki links, no decorative headers. Files humans also read (roadmap.md) stay human-readable.
+## leggi
+A1. Prima di leggere, modificare o aggiungere qualsiasi doc in questo repository, se non sai quale doc si applica: leggi prima .opencode/00index.md.
+A2. I file riservati agli agenti (AGENTS.md, .opencode/00index.md) devono essere scritti e aggiornati in stile agente: prima riga `cosa:` su una sola riga; direttive numerate con ID; tabelle chiave|valore; nessuna prosa superflua, nessuna motivazione, nessun link wiki, nessuna intestazione decorativa. I file letti anche dagli umani restano leggibili dagli umani.
