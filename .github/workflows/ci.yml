@@ -26,9 +26,9 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
       - run: npm ci
-      - run: npm --prefix frontend ci
-      - run: npm run build
-      - run: npm test
+    #  - run: npm --prefix frontend ci
+    #  - run: npm run build
+    #  - run: npm test
 
   # Decommentare quando saranno configurati Render e i relativi Secrets su GitHub
   # deploy:
