@@ -1,0 +1,11 @@
+https://github.com/gretaalf/Virgilio/blob/develop/docs/openapi3.yaml
+openapi: 3.2.0
+info:
+  version: '0.0'
+  title: "Virgilio OpenAPI 3.2"
+  description: A full-stack web platform for residents over 65 in the Municipality of Trento, featuring an LLM-based virtual assistant (with voice and text capabilities) designed to simplify daily life and access to municipal services, while combating isolation and exclusion.
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Localhost
