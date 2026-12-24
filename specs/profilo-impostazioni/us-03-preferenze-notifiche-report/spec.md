@@ -6,7 +6,7 @@
 
 - **ID Feature / User Story**: `US-03` (RF2.2, RF5, RF6.2, UC-02)
 - **Titolo Feature**: Gestione delle preferenze su promemoria e report giornaliero
-- **Autore / Studente**: `[Il tuo Nome e Cognome] `
+- **Autore / Studente**: `[Greta La Ferla] `
 - **Sprint di Riferimento**: Sprint 1
 - **Data di Redazione Specifica**: 16/12/2026
 - **Stato Specifica**: `[ ] DRAFT | [x] IN REVIEW | [ ] APPROVED`
