@@ -13,8 +13,11 @@ Piattaforma web full-stack con assistente virtuale vocale e testuale progettata 
 ## 📐 Architettura e Modelli UML
 
 ### Stack Tecnologico
-* **Backend:** 
-* **Frontend:** 
+* **Backend:**
+  * API RESTful stateless basata su **Node.js (ES Modules)** e **Express 5**, con persistenza su **MongoDB** tramite **Mongoose ODM**.
+  * Integrazione **Gemini API** per conversazione con l'assistente virtuale.
+* **Frontend:**
+  * Single Page Application (SPA) reattiva realizzata con **Vue 3**.
 * **Test:** 
 * **Specifica API:** 
 
