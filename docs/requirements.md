@@ -131,8 +131,8 @@
 
 ### Epica: `sondaggi-statistiche`
 - **US-16** (Issue `#16`, Sprint 5, 5 SP): Compilare un sondaggio del Comune — `RF10.1`, `UC-10`
-- **US-17** (Issue `#17`, Sprint 6, 3 SP): Consultare i risultati dei sondaggi chiusi — `RF10.2`, `UC-10`
 - **US-18** (Issue `#18`, Sprint 5, 8 SP): Creare e gestire i sondaggi (addetto) — `RF11`, `UC-11`
+- **US-17** (Issue `#17`, Sprint 6, 3 SP): Consultare i risultati dei sondaggi chiusi — `RF10.2`, `UC-10`
 - **US-19** (Issue `#19`, Sprint 6, 8 SP): Consultare ed esportare statistiche e risultati anonimizzati (addetto) — `RF12`, `UC-12`
 
 ### Epica: `servizio-pasti`
