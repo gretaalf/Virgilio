@@ -9,7 +9,7 @@
 - **Autore / Studente**: `Greta La Ferla`
 - **Sprint di Riferimento**: Sprint 1
 - **Data di Redazione Specifica**: 16/12/2026
-- **Stato Specifica**: `[ ] DRAFT | [x] IN REVIEW | [ ] APPROVED`
+- **Stato Specifica**: `[ ] DRAFT | [] IN REVIEW | [x] APPROVED`
 
 ---
 
