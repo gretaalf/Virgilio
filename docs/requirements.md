@@ -96,46 +96,46 @@
 ## Product Backlog
 
 ### Epica: `autenticazione`
-- **US-01** (Issue `#n`, Sprint 1, 8 SP): Registrarsi e accedere con SPID o CIE, con verifica di idoneità (età $\ge 65$ anni, residenza a Trento) — `RF1`, `UC-01`
+- **US-01** (Issue `#1`, Sprint 1, 8 SP): Registrarsi e accedere con SPID o CIE, con verifica di idoneità (età $\ge 65$ anni, residenza a Trento) — `RF1`, `UC-01`
 
 ### Epica: `profilo-impostazioni`
-- **US-02** (Issue `#n`, Sprint 1, 3 SP): Consultare e modificare il profilo (dati anagrafici in sola lettura) — `RF2.1`, `UC-02`
-- **US-03** (Issue `#n`, Sprint 1, 3 SP): Gestire le preferenze su promemoria e report giornaliero — `RF2.2`, `UC-02`
+- **US-02** (Issue `#2`, Sprint 1, 3 SP): Consultare e modificare il profilo (dati anagrafici in sola lettura) — `RF2.1`, `UC-02`
+- **US-03** (Issue `#3`, Sprint 1, 3 SP): Gestire le preferenze su promemoria e report giornaliero — `RF2.2`, `UC-02`
 
 ### Epica: `amministrazione-sistema`
-- **US-24** (Issue `#n`, Sprint 1, 5 SP): Gestire gli account di utenti e addetti del Comune (amministratore) — `RF15`, `UC-15`
-- **US-25** (Issue `#n`, Sprint 7, 8 SP): Monitorare lo stato del sistema e i costi del LLM (amministratore) — `RF16`, `UC-16`
+- **US-24** (Issue `#24`, Sprint 1, 5 SP): Gestire gli account di utenti e addetti del Comune (amministratore) — `RF15`, `UC-15`
+- **US-25** (Issue `#25`, Sprint 7, 8 SP): Monitorare lo stato del sistema e i costi del LLM (amministratore) — `RF16`, `UC-16`
 
 ### Epica: `assistente-virtuale`
-- **US-04** (Issue `#n`, Sprint 2, 8 SP): Dialogare con l'assistente virtuale a voce o per testo — `RF3`, `UC-03`
-- **US-13** (Issue `#n`, Sprint 5, 5 SP): Chiedere all'assistente come svolgere una procedura comunale — `RF8`, `UC-08`
+- **US-04** (Issue `#4`, Sprint 2, 8 SP): Dialogare con l'assistente virtuale a voce o per testo — `RF3`, `UC-03`
+- **US-13** (Issue `#13`, Sprint 5, 5 SP): Chiedere all'assistente come svolgere una procedura comunale — `RF8`, `UC-08`
 
 ### Epica: `calendario`
-- **US-05** (Issue `#n`, Sprint 2, 3 SP): Consultare gli eventi del calendario per periodo — `RF4.1`, `UC-04`
-- **US-06** (Issue `#n`, Sprint 3, 5 SP): Aggiungere un evento al calendario — `RF4.2`, `UC-04`
-- **US-07** (Issue `#n`, Sprint 3, 5 SP): Modificare ed eliminare gli eventi del calendario — `RF4.3`, `UC-04`
+- **US-05** (Issue `#5`, Sprint 2, 3 SP): Consultare gli eventi del calendario per periodo — `RF4.1`, `UC-04`
+- **US-06** (Issue `#6`, Sprint 3, 5 SP): Aggiungere un evento al calendario — `RF4.2`, `UC-04`
+- **US-07** (Issue `#7`, Sprint 3, 5 SP): Modificare ed eliminare gli eventi del calendario — `RF4.3`, `UC-04`
 
 ### Epica: `segnalazioni-disagio`
-- **US-12** (Issue `#n`, Sprint 2, 5 SP): Segnalare una situazione di disagio a voce o con modulo — `RF7`, `UC-07`
-- **US-23** (Issue `#n`, Sprint 7, 8 SP): Prendere in carico e gestire le segnalazioni di disagio fino alla chiusura (addetto) — `RF14`, `UC-14`
+- **US-12** (Issue `#12`, Sprint 2, 5 SP): Segnalare una situazione di disagio a voce o con modulo — `RF7`, `UC-07`
+- **US-23** (Issue `#23`, Sprint 7, 8 SP): Prendere in carico e gestire le segnalazioni di disagio fino alla chiusura (addetto) — `RF14`, `UC-14`
 
 ### Epica: `bacheca-eventi`
-- **US-14** (Issue `#n`, Sprint 3, 5 SP): Consultare con filtri comunicazioni ed eventi di Spazio Argento — `RF9.1`, `UC-09`
-- **US-15** (Issue `#n`, Sprint 3, 3 SP): Aggiungere un evento della bacheca al calendario con promemoria — `RF9.2`, `UC-09`
+- **US-14** (Issue `#14`, Sprint 3, 5 SP): Consultare con filtri comunicazioni ed eventi di Spazio Argento — `RF9.1`, `UC-09`
+- **US-15** (Issue `#15`, Sprint 3, 3 SP): Aggiungere un evento della bacheca al calendario con promemoria — `RF9.2`, `UC-09`
 
 ### Epica: `report-promemoria`
-- **US-08** (Issue `#n`, Sprint 4, 5 SP): Accedere e ascoltare il report giornaliero — `RF5`, `UC-05`
-- **US-09** (Issue `#n`, Sprint 4, 3 SP): Personalizzare i campi del report giornaliero per privacy — `RF5`, `UC-05`
-- **US-10** (Issue `#n`, Sprint 4, 8 SP): Ricevere i promemoria per eventi e servizi — `RF6.1`, `UC-06`
-- **US-11** (Issue `#n`, Sprint 4, 3 SP): Gestire globalmente i promemoria (attivazione, anticipo) — `RF6.2`, `UC-06`
+- **US-08** (Issue `#8`, Sprint 4, 5 SP): Accedere e ascoltare il report giornaliero — `RF5`, `UC-05`
+- **US-09** (Issue `#9`, Sprint 4, 3 SP): Personalizzare i campi del report giornaliero per privacy — `RF5`, `UC-05`
+- **US-10** (Issue `#10`, Sprint 4, 8 SP): Ricevere i promemoria per eventi e servizi — `RF6.1`, `UC-06`
+- **US-11** (Issue `#11`, Sprint 4, 3 SP): Gestire globalmente i promemoria (attivazione, anticipo) — `RF6.2`, `UC-06`
 
 ### Epica: `sondaggi-statistiche`
-- **US-16** (Issue `#n`, Sprint 5, 5 SP): Compilare un sondaggio del Comune — `RF10.1`, `UC-10`
-- **US-18** (Issue `#n`, Sprint 5, 8 SP): Creare e gestire i sondaggi (addetto) — `RF11`, `UC-11`
-- **US-17** (Issue `#n`, Sprint 6, 3 SP): Consultare i risultati dei sondaggi chiusi — `RF10.2`, `UC-10`
-- **US-19** (Issue `#n`, Sprint 6, 8 SP): Consultare ed esportare statistiche e risultati anonimizzati (addetto) — `RF12`, `UC-12`
+- **US-16** (Issue `#16`, Sprint 5, 5 SP): Compilare un sondaggio del Comune — `RF10.1`, `UC-10`
+- **US-17** (Issue `#17`, Sprint 6, 3 SP): Consultare i risultati dei sondaggi chiusi — `RF10.2`, `UC-10`
+- **US-18** (Issue `#18`, Sprint 5, 8 SP): Creare e gestire i sondaggi (addetto) — `RF11`, `UC-11`
+- **US-19** (Issue `#19`, Sprint 6, 8 SP): Consultare ed esportare statistiche e risultati anonimizzati (addetto) — `RF12`, `UC-12`
 
 ### Epica: `servizio-pasti`
-- **US-20** (Issue `#n`, Sprint 6, 3 SP): Abilitare e disabilitare gli iscritti al servizio pasti (addetto) — `RF13.1`, `UC-13`
-- **US-21** (Issue `#n`, Sprint 6, 5 SP): Gestire giorni di consegna e sospensioni dei pasti (addetto) — `RF13.2`, `UC-13`
-- **US-22** (Issue `#n`, Sprint 7, 3 SP): Inserire il menù settimanale (addetto) — `RF13.3`, `UC-13`
+- **US-20** (Issue `#20`, Sprint 6, 3 SP): Abilitare e disabilitare gli iscritti al servizio pasti (addetto) — `RF13.1`, `UC-13`
+- **US-21** (Issue `#21`, Sprint 6, 5 SP): Gestire giorni di consegna e sospensioni dei pasti (addetto) — `RF13.2`, `UC-13`
+- **US-22** (Issue `#22`, Sprint 7, 3 SP): Inserire il menù settimanale (addetto) — `RF13.3`, `UC-13`
