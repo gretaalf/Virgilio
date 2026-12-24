@@ -75,12 +75,8 @@ classDiagram
     class UserPreferences {
         +ObjectId _id
         +ObjectId userId
-        +Boolean promemoriaAttivo
-        +Object categoriePromemoria
-        +Number anticipoMinuti
-        +Number numeroPromemoria
-        +Boolean reportAttivo
-        +Object campiReport
+        +Object promemoria
+        +Object reportGiornaliero
     }
     class PreferencesController {
         +getPreferences(req, res)
@@ -117,14 +113,14 @@ classDiagram
 
 ### 4.1 Dettagli Endpoint
 - **Metodi HTTP**: `GET`, `PUT`
-- **Path**: `/api/v1/users/me/preferences`
+- **Path**: `/users/me/preferences`
 - **Autenticazione**: Bearer JWT (`tokenChecker`)
 - **Ruoli ammessi**: `utente`
 
 ### 4.2 Specifica OAS3 (Estratto YAML)
 ```yaml
 paths:
-  /api/v1/users/me/preferences:
+  /users/me/preferences:
     get:
       summary: "Restituisce le preferenze attuali dell'utente autenticato"
       security:
@@ -132,6 +128,10 @@ paths:
       responses:
         '200':
           description: Preferenze recuperate con successo
+          content:                                    # <-- QUI (1° punto)
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreferences'
         '401':
           description: Token JWT mancante o non valido
         '403':
@@ -145,45 +145,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                promemoria:
-                  type: object
-                  properties:
-                    attivo:
-                      type: boolean
-                    categorie:
-                      type: object
-                      properties:
-                        pasti:
-                          type: boolean
-                        segnalazioni:
-                          type: boolean
-                    anticipoMinuti:
-                      type: integer
-                      minimum: 0
-                    numeroPromemoria:
-                      type: integer
-                      minimum: 1
-                reportGiornaliero:
-                  type: object
-                  properties:
-                    attivo:
-                      type: boolean
-                    campi:
-                      type: object
-                      properties:
-                        calendario:
-                          type: boolean
-                        bacheca:
-                          type: boolean
-                        sondaggi:
-                          type: boolean
-                        menuPasti:
-                          type: boolean
+              $ref: '#/components/schemas/UserPreferences'
       responses:
         '200':
           description: Preferenze aggiornate con successo
+          content:                                    
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreferences'
         '400':
           description: Dati di input non validi
         '401':
