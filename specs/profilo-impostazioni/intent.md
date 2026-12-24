@@ -19,6 +19,7 @@ RF2 (RF2.1, RF2.2), RF5, RF6.2, RNF3, RNF5, RNF8, UC-02, US-02, US-03.
 - Ogni modifica al profilo o alle preferenze richiede una conferma esplicita prima del salvataggio (RF2.1, RF2.2, RNF8).
 - Le preferenze salvate su promemoria e report devono essere rispettate rigorosamente da ogni futura generazione del report (RF5) e invio di notifiche (RF6.1), garantendo la minimizzazione dei dati (RNF5).
 - La modifica vocale delle preferenze dei promemoria tramite Virgilio (RF6.2) è fuori scope per lo Sprint 1 e verrà collegata nello Sprint 2 con l'introduzione dell'assistente virtuale (US-04).
+- Per lo Sprint 1, i valori ammessi sono `anticipoMinuti` intero `>= 0` (default `30`) e `numeroPromemoria` intero `>= 1` (default `1`) (RF6.2).
 
 ## Domande aperte
-- Quali sono i valori minimi, massimi e di default ammessi per il tempo di anticipo (es. 15, 30, 60 minuti) e per il numero di promemoria per singola attività (RF6.2)?
+- Eventuale limite massimo per il tempo di anticipo e per il numero di promemoria per singola attività (da confermare con il Comune).
