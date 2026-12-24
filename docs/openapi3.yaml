@@ -12,24 +12,22 @@ servers:
 paths:
   /users/me/preferences:
     get:
-      summary: Get authenticated user preferences
-      description: Returns current reminder and daily report preferences for the authenticated user.
+      summary: "Restituisce le preferenze attuali dell'utente autenticato (US-03)"
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: Current preferences
+          description: Preferenze recuperate con successo
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserPreferences'
         '401':
-          description: Authentication required
+          description: Token JWT mancante o non valido
         '403':
-          description: User role required
+          description: Ruolo non autorizzato (richiesto ruolo utente)
     put:
-      summary: Update authenticated user preferences
-      description: Updates reminder and daily report preferences after explicit user confirmation.
+      summary: "Aggiorna le preferenze su promemoria e report giornaliero (US-03)"
       security:
         - bearerAuth: []
       requestBody:
@@ -40,17 +38,17 @@ paths:
               $ref: '#/components/schemas/UserPreferences'
       responses:
         '200':
-          description: Preferences updated
+          description: Preferenze aggiornate con successo
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserPreferences'
         '400':
-          description: Invalid preference values
+          description: Dati di input non validi
         '401':
-          description: Authentication required
+          description: Token JWT mancante o non valido
         '403':
-          description: User role required
+          description: Ruolo non autorizzato (richiesto ruolo utente)
 
 components:
   securitySchemes:
@@ -58,7 +56,6 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-
   schemas:
     UserPreferences:
       type: object
@@ -68,32 +65,42 @@ components:
           properties:
             attivo:
               type: boolean
+              default: true
             categorie:
               type: object
               properties:
                 pasti:
                   type: boolean
+                  default: true
                 segnalazioni:
                   type: boolean
+                  default: true
             anticipoMinuti:
               type: integer
               minimum: 0
+              default: 30
             numeroPromemoria:
               type: integer
               minimum: 1
+              default: 1
         reportGiornaliero:
           type: object
           properties:
             attivo:
               type: boolean
+              default: true
             campi:
               type: object
               properties:
                 calendario:
                   type: boolean
+                  default: true
                 bacheca:
                   type: boolean
+                  default: true
                 sondaggi:
                   type: boolean
+                  default: true
                 menuPasti:
                   type: boolean
+                  default: true
