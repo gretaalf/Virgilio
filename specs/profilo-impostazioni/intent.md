@@ -1,5 +1,5 @@
 # Intent: Profilo e impostazioni
-Autore: Greta La Ferla. Stato: bozza.
+Autore: Greta La Ferla. Stato: approvato.
 
 ## Problema
 Gli utenti anziani registrati tramite SPID/CIE devono poter verificare i propri dati anagrafici, mantenere aggiornati i recapiti modificabili (email e numero di telefono) e controllare quali notifiche promemoria o informazioni personali includere nel report giornaliero, evitando sovraccarichi informativi e tutelando la propria privacy.
