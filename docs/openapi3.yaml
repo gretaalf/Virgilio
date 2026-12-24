@@ -1,4 +1,3 @@
-https://github.com/gretaalf/Virgilio/blob/develop/docs/openapi3.yaml
 openapi: 3.2.0
 info:
   version: '0.0'
@@ -9,3 +8,92 @@ info:
 servers:
   - url: http://localhost:8000/api/v1
     description: Localhost
+
+paths:
+  /users/me/preferences:
+    get:
+      summary: Get authenticated user preferences
+      description: Returns current reminder and daily report preferences for the authenticated user.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreferences'
+        '401':
+          description: Authentication required
+        '403':
+          description: User role required
+    put:
+      summary: Update authenticated user preferences
+      description: Updates reminder and daily report preferences after explicit user confirmation.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPreferences'
+      responses:
+        '200':
+          description: Preferences updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreferences'
+        '400':
+          description: Invalid preference values
+        '401':
+          description: Authentication required
+        '403':
+          description: User role required
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserPreferences:
+      type: object
+      properties:
+        promemoria:
+          type: object
+          properties:
+            attivo:
+              type: boolean
+            categorie:
+              type: object
+              properties:
+                pasti:
+                  type: boolean
+                segnalazioni:
+                  type: boolean
+            anticipoMinuti:
+              type: integer
+              minimum: 0
+            numeroPromemoria:
+              type: integer
+              minimum: 1
+        reportGiornaliero:
+          type: object
+          properties:
+            attivo:
+              type: boolean
+            campi:
+              type: object
+              properties:
+                calendario:
+                  type: boolean
+                bacheca:
+                  type: boolean
+                sondaggi:
+                  type: boolean
+                menuPasti:
+                  type: boolean
