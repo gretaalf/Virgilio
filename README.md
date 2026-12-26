@@ -13,10 +13,11 @@ Piattaforma web full-stack con assistente virtuale vocale e testuale progettata 
 ## 📐 Architettura e Modelli UML
 
 ### Stack Tecnologico
-* **Backend:** 
-* **Frontend:** 
-* **Test:** 
-* **Specifica API:** 
+* **Backend:** API RESTful stateless basata su **Node.js (ES Modules)** e **Express 5**, con persistenza su **MongoDB** tramite **Mongoose ODM**.
+  * Integrazione **Gemini API** per conversazione con l'assistente virtuale.
+* **Frontend:** Single Page Application (SPA) reattiva realizzata con **Vue 3** (Composition/Options API), **Vite**, e **Vue Router**.
+* **Test:** Test di unità e di integrazione con **Jest** e **Supertest**.
+* **Specifica API:** Documentazione automatica ed interattiva con **OpenAPI 3.0** (oas3.yaml).
 
 ### Diagrammi UML
 I diagrammi dei componenti e delle classi vengono aggiornati al termine di ogni sprint e salvati nella cartella `docs/diagrams/`.
