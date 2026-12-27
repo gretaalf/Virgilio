@@ -20,7 +20,7 @@ Piattaforma web full-stack con assistente virtuale vocale e testuale progettata 
 * **Specifica API:** Documentazione automatica ed interattiva con **OpenAPI 3.0** (oas3.yaml).
 
 ### Diagrammi UML
-I diagrammi dei componenti e delle classi vengono aggiornati al termine di ogni sprint e salvati nella cartella `docs/diagrams/`.
+I diagrammi dei componenti e delle classi vengono aggiornati al termine di ogni sprint e salvati nella cartella [`docs/diagrams/`](docs/diagrams)
 
 ---
 
