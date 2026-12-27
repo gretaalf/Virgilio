@@ -1,4 +1,3 @@
-```markdown
 # 📋 Spec: US-02 – Consultazione e modifica del profilo utente
 
 ## 📌 1. Metadati della Feature
