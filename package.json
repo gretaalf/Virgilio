@@ -8,8 +8,8 @@
     "test": "tests"
   },
   "scripts": {
-  "test": "jest",
-  "test:watch": "jest --watch"
+    "test": "jest",
+    "test:watch": "jest --watch"
   },
   "repository": {
     "type": "git",
@@ -37,6 +37,6 @@
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.16",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^7.1.2"
+    "typescript": "^6.0.3"
   }
 }
