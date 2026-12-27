@@ -1,7 +1,3 @@
-Ecco il file `spec.md` completo per la **US-02**, strutturato esattamente secondo il modello della US-03 e integrato con tutti i requisiti (`RF2.1`, `UC-02`, `AC-US02-01`, `AC-US02-02` e `MU-Fig.15`).
-
----
-
 ```markdown
 # 📋 Spec: US-02 – Consultazione e modifica del profilo utente
 
