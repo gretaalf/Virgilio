@@ -1,12 +1,12 @@
-what: machine-readable map of all docs in <cartella/>. Read this before touching docs. 
+cosa: mappa leggibile dagli LLM di tutti i doc del progetto. Leggi questo prima di toccare i doc. 
 
-## Current
+## Attuali
 
-path|purpose 
+percorso|scopo 
 <cartella/file-1.md>|<descrizione sintetica dello scopo> 
 <cartella/file-2.md>|<descrizione sintetica dello scopo> 
-<cartella/00index.md>|this index
+<cartella/00index.md>|questo indice
 
-## planned (not created — do not assume they exist)
+## pianificati (non creati — non dare per scontato che esistano)
 
-path|purpose <cartella/doc-pianificato.md>|<descrizione dello scopo futuro> <cartella/sottocartella/>|<descrizione del contenuto previsto>
+percorso|scopo <cartella/doc-pianificato.md>|<descrizione dello scopo futuro> <cartella/sottocartella/>|<descrizione del contenuto previsto>
