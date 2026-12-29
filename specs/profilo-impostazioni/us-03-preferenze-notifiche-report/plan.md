@@ -53,4 +53,5 @@
 
 ## Differenze tra piano ed esecuzione
 - Utilizzato CommonJS (`require` / `module.exports`) invece di ES Modules per allinearsi alla configurazione esistente in `package.json` e `jest.config.js`.
+- Spostato il file di test in tests/profilo-impostazioni/us-03-preferenze-notifiche-report/us-03.test.js per coerenza con la struttura a sottocartelle del repository (una cartella per ogni User Story).
 ```

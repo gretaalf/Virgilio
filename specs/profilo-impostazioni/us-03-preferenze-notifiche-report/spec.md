@@ -192,7 +192,7 @@ Stai implementando la feature definita nella specifica: "Gestione delle preferen
 - Rispetta fedelmente il contratto OpenAPI definito nella sezione 4.
 - Rispetta il modello dati e le validazioni descritte nella sezione 3.
 - Rispetta rigorosamente le invarianti di business descritte nella sezione 5.
-- Implementa prima i test automatici descritti nella sezione 6 in `tests/profilo-impostazioni/us-03.test.js`.
+- Implementa prima i test automatici descritti nella sezione 6 in `tests/profilo-impostazioni/us-03-preferenze-notifiche-report/us-03.test.js`.
 
 ### 🛑 VINCOLI NON FUNZIONALI
 - Stack: Node.js (CommonJS), Express, Mongoose, Jest + Supertest, Vue.js.
