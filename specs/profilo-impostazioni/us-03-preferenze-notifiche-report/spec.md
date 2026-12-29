@@ -174,11 +174,11 @@ paths:
 ## 🧪 6. Specifiche dei Test (Test-Driven Specification)
 
 ### 6.1 Casi di Test di Unità / Integrazione (`tests/profilo-impostazioni/us-03.test.js`)
-- [ ] **TC-01 (AC-US03-01, AC-US03-02)**: `GET /api/v1/users/me/preferences` con token `utente` valido → `200 OK` con struttura completa di promemoria e report.
-- [ ] **TC-02 (AC-US03-03)**: `PUT /api/v1/users/me/preferences` con payload valido → `200 OK` e stato DB effettivamente aggiornato.
-- [ ] **TC-03 (Validazione)**: `PUT` con `anticipoMinuti: -5` o `numeroPromemoria: 0` → `400 Bad Request` e DB invariato.
-- [ ] **TC-04 (AC-US03-05 - Missing Auth)**: `GET`/`PUT` senza token → `401 Unauthorized`.
-- [ ] **TC-05 (AC-US03-05 - Wrong Role)**: `GET`/`PUT` con token di un ruolo non `utente` (es. `addetto`) → `403 Forbidden`.
+- [x] **TC-01 (AC-US03-01, AC-US03-02)**: `GET /api/v1/users/me/preferences` con token `utente` valido → `200 OK` con struttura completa di promemoria e report.
+- [x] **TC-02 (AC-US03-03)**: `PUT /api/v1/users/me/preferences` con payload valido → `200 OK` e stato DB effettivamente aggiornato.
+- [x] **TC-03 (Validazione)**: `PUT` con `anticipoMinuti: -5` o `numeroPromemoria: 0` → `400 Bad Request` e DB invariato.
+- [x] **TC-04 (AC-US03-05 - Missing Auth)**: `GET`/`PUT` senza token → `401 Unauthorized`.
+- [x] **TC-05 (AC-US03-05 - Wrong Role)**: `GET`/`PUT` con token di un ruolo non `utente` (es. `addetto`) → `403 Forbidden`.
 
 ---
 

@@ -6,13 +6,17 @@ info:
   license:
     name: MIT
 servers:
-  - url: http://localhost:8000/api/v1
+  - url: http://localhost:8000
     description: Localhost
 
 paths:
-  /users/me/preferences:
+  /api/v1/users/me/preferences:
     get:
+      tags:
+        - Profilo e Impostazioni
+      operationId: getPreferences
       summary: "Restituisce le preferenze attuali dell'utente autenticato (US-03)"
+      description: "Richiede Bearer JWT con ruolo 'utente'; l'identificativo dell'utente è estratto dal token. Se non esistono preferenze salvate, vengono restituite (e create) quelle di default."
       security:
         - bearerAuth: []
       responses:
@@ -24,14 +28,31 @@ paths:
                 $ref: '#/components/schemas/UserPreferences'
         '401':
           description: Token JWT mancante o non valido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Token JWT mancante o non valido
         '403':
           description: Ruolo non autorizzato (richiesto ruolo utente)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Ruolo non autorizzato
     put:
+      tags:
+        - Profilo e Impostazioni
+      operationId: updatePreferences
       summary: "Aggiorna le preferenze su promemoria e report giornaliero (US-03)"
+      description: "Richiede Bearer JWT con ruolo 'utente'; il campo userId è sempre estratto dal token e mai dal body. I campi omessi restano invariati e viene applicata la validazione di dominio sugli interi e sui booleani."
       security:
         - bearerAuth: []
       requestBody:
         required: true
+        description: Preferenze da confermare/esplicitare tramite salvataggio
         content:
           application/json:
             schema:
@@ -44,11 +65,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserPreferences'
         '400':
-          description: Dati di input non validi
+          description: "Dati di input non validi: anticipoMinuti deve essere un intero >= 0, numeroPromemoria un intero >= 1, tutti gli altri campi booleani"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: anticipoMinuti deve essere un intero maggiore o uguale a 0
         '401':
           description: Token JWT mancante o non valido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Token JWT mancante o non valido
         '403':
           description: Ruolo non autorizzato (richiesto ruolo utente)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Ruolo non autorizzato
 
 components:
   securitySchemes:
@@ -57,17 +96,28 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Messaggio di errore esplicativo
     UserPreferences:
       type: object
+      additionalProperties: false
       properties:
         promemoria:
           type: object
+          additionalProperties: false
           properties:
             attivo:
               type: boolean
               default: true
             categorie:
               type: object
+              additionalProperties: false
               properties:
                 pasti:
                   type: boolean
@@ -79,18 +129,22 @@ components:
               type: integer
               minimum: 0
               default: 30
+              description: Intero maggiore o uguale a 0
             numeroPromemoria:
               type: integer
               minimum: 1
               default: 1
+              description: Intero maggiore o uguale a 1
         reportGiornaliero:
           type: object
+          additionalProperties: false
           properties:
             attivo:
               type: boolean
               default: true
             campi:
               type: object
+              additionalProperties: false
               properties:
                 calendario:
                   type: boolean
