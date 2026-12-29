@@ -13,7 +13,7 @@
    - Assicurare che i vincoli di unicità (`email`, `codiceFiscale`) siano rispettati a livello di database anche in fase di aggiornamento (`RF2.1`).
    - Dipende da: —
 
-2. **Test di accettazione (TDD – fase red)** – `tests/profilo-impostazioni/us-02.test.js`
+2. **Test di accettazione (TDD – fase red)** – `tests/profilo-impostazioni/us-02-gestione-profilo/us-02.test.js`
    - Scrivere i test unitari e di integrazione (Jest + Supertest) prima del codice di logica e rotte, verificando:
      - **TC-01** (`AC-US02-01`): `GET /api/v1/users/me/profile` con token `utente` valido → `200 OK` con dati anagrafici SPID/CIE e recapiti personali.
      - **TC-02** (`AC-US02-01`): `PUT /api/v1/users/me/profile` con `email` e/o `telefono` validi → `200 OK` e persistenza su DB.
@@ -61,7 +61,7 @@
 - **Immutabilità dei dati statali (SPID/CIE) su più livelli**: la sola lettura è garantita sia lato UI (riquadro bloccato conforme a `MU-Fig.15`) sia lato backend tramite whitelist stretta nel service, così da impedire manomissioni tramite chiamate API dirette (`AC-US02-02`).
 - **Doppio passaggio di conferma lato client**: come previsto da `MU-Fig.15` e dall'estensione 2 di `UC-02`, la pressione di "Salva Modifiche Profilo" mostra un riepilogo delle modifiche e invia la `PUT` solo dopo conferma esplicita; in caso di annullamento, lo stato su DB resta invariato.
 - **Gestione conflitti di unicità (`409 Conflict`)**: il tentativo di impostare un'e-mail già in uso da un altro utente restituisce `409` anziché un generico errore `500`, consentendo al frontend di mostrare un feedback chiaro all'utente (`RF2.1`).
-- **TDD**: i test di accettazione in `tests/profilo-impostazioni/us-02.test.js` vengono scritti prima di service, controller e route, così da guidare l'implementazione e verificare subito ogni criterio di accettazione e vincolo di sicurezza.
+- **TDD**: i test di accettazione in `tests/profilo-impostazioni/us-02-gestione-profilo/us-02.test.js` vengono scritti prima di service, controller e route, così da guidare l'implementazione e verificare subito ogni criterio di accettazione e vincolo di sicurezza.
 
 ## Differenze tra piano ed esecuzione
 - *(Da compilare durante o al termine dello sviluppo)*

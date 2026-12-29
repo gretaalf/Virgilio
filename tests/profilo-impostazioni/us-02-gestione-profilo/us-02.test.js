@@ -7,8 +7,11 @@ const request = require('supertest');
 const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 
-const app = require('../../src/app');
-const User = require('../../src/models/Users');
+const app = require('../../../src/app');
+const User = require('../../../src/models/Users');
+
+// Il primo connect di mongoose nel worker Jest puo' essere piu' lento del default di 5s
+jest.setTimeout(30000);
 
 const ENDPOINT = '/api/v1/users/me/profile';
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SUPER_SECRET;
@@ -43,7 +46,10 @@ beforeAll(async () => {
   if (!uri || !new URL(uri).pathname.includes('test')) {
     throw new Error('MONGO_URI_TEST deve puntare a un database di test');
   }
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+    // Jest's CJS sandbox breaks mongodb 7's dynamic import('os') used for handshake metadata
+    runtimeAdapters: { os: require('os') },
+  });
   await User.init();
 });
 beforeEach(async () => { await User.deleteMany({}); });

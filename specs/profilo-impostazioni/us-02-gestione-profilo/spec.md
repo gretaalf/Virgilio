@@ -223,7 +223,7 @@ components:
 
 ## 🧪 6. Specifiche dei Test (Test-Driven Specification)
 
-### 6.1 Casi di Test di Unità / Integrazione (`tests/profilo-impostazioni/us-02.test.js`)
+### 6.1 Casi di Test di Unità / Integrazione (`tests/profilo-impostazioni/us-02-gestione-profilo/us-02.test.js`)
 - [ ] **TC-01 (AC-US02-01):** `GET /api/v1/users/me/profile` con token utente valido → `200 OK` con struttura completa di dati statali (read-only) e recapiti modificabili.
 - [ ] **TC-02 (Happy Path - Update):** `PUT /api/v1/users/me/profile` con `email` e `telefono` validi e univoci → `200 OK` e stato DB effettivamente aggiornato.
 - [ ] **TC-03 (AC-US02-02 - Read-Only Protection):** `PUT /api/v1/users/me/profile` includendo campi statali (es. `codiceFiscale`, `nome`) → `400 Bad Request` (o campi ignorati) e dati anagrafici statali invariati nel DB.
@@ -243,7 +243,7 @@ Stai implementando la feature definita nella specifica: **"Consultazione e modif
 - Rispetta fedelmente il contratto OpenAPI definito nella sezione 4.
 - Rispetta il modello dati e le validazioni descritte nella sezione 3.
 - Rispetta rigorosamente le invarianti di business descritte nella sezione 5 (soprattutto immutabilità dei dati SPID/CIE e unicità di email/telefono).
-- Implementa prima i test automatici descritti nella sezione 6 in `tests/profilo-impostazioni/us-02.test.js`.
+- Implementa prima i test automatici descritti nella sezione 6 in `tests/profilo-impostazioni/us-02-gestione-profilo/us-02.test.js`.
 
 ### 🛑 VINCOLI NON FUNZIONALI
 - Stack: Node.js (ES Modules), Express, Mongoose, Jest + Supertest, Vue.js.
