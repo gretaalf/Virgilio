@@ -4,9 +4,9 @@ const jwt = require('jsonwebtoken');
 const express = require('express');
 require('dotenv').config();
 
-const appModule = require('../../src/app');
+const appModule = require('../../../src/app');
 const app = typeof appModule === 'function' ? appModule : express().use(express.json());
-const UserPreferences = require('../../src/models/UserPreferences');
+const UserPreferences = require('../../../src/models/UserPreferences');
 
 const ENDPOINT = '/api/v1/users/me/preferences';
 
