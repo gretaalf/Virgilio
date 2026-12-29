@@ -52,5 +52,5 @@
 - **TDD**: i test di accettazione in `tests/profilo-impostazioni/us-03.test.js` vengono scritti prima di service, controller e route, così da guidare l'implementazione e verificare subito ogni AC.
 
 ## Differenze tra piano ed esecuzione
-- *(Da compilare durante o al termine dello sviluppo)*
+- Utilizzato CommonJS (`require` / `module.exports`) invece di ES Modules per allinearsi alla configurazione esistente in `package.json` e `jest.config.js`.
 ```

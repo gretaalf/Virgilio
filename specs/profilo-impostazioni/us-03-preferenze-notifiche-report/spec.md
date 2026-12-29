@@ -195,7 +195,7 @@ Stai implementando la feature definita nella specifica: "Gestione delle preferen
 - Implementa prima i test automatici descritti nella sezione 6 in `tests/profilo-impostazioni/us-03.test.js`.
 
 ### 🛑 VINCOLI NON FUNZIONALI
-- Stack: Node.js (ES Modules), Express, Mongoose, Jest + Supertest, Vue.js.
+- Stack: Node.js (CommonJS), Express, Mongoose, Jest + Supertest, Vue.js.
 - Non introdurre dipendenze non autorizzate nel `package.json`.
 - Non rimuovere controlli di sicurezza o middleware di autenticazione.
 
