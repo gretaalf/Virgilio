@@ -211,8 +211,8 @@ Stai implementando la feature definita nella specifica: "Gestione delle preferen
 
 ## ✅ 8. Checklist di Revisione Umana (*Human-in-the-Loop Gate*)
 
-- [ ] I test automatici coprono tutti i criteri di accettazione Gherkin?
-- [ ] I contratti API in `docs/openapi3.yaml` corrispondono esattamente all'implementazione?
-- [ ] L'agente ha introdotto codice non necessario, ridondante o vulnerabile?
-- [ ] La pipeline CI di GitHub Actions è completamente verde?
-- [ ] La documentazione Swagger UI `/api-docs` è navigabile e aggiornata?
+- [x] I test automatici coprono tutti i criteri di accettazione Gherkin?
+- [x] I contratti API in `docs/openapi3.yaml` corrispondono esattamente all'implementazione?
+- [x] L'agente ha introdotto codice non necessario, ridondante o vulnerabile?
+- [x] La pipeline CI di GitHub Actions è completamente verde?
+- [x] La documentazione Swagger UI `/api-docs` è navigabile e aggiornata?

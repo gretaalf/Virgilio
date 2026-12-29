@@ -2,7 +2,7 @@
 
 - **Riferimenti**: RF2.2 · RF5 · RF6.2 · UC-02 · 3 SP · epica `profilo-impostazioni`
 - **Specifica di riferimento**: `specs/profilo-impostazioni/us-03-preferenze-notifiche-report/spec.md`
-- **Stato**: COMPLETATO (in attesa di revisione umana)
+- **Stato**: COMPLETATO
 
 ## Task
 
