@@ -27,7 +27,8 @@
     "@google/generative-ai": "^0.24.1",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.6"
+    "mongoose": "^9.13.6",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
