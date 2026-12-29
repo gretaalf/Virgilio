@@ -1,31 +1,3 @@
-<<<<<<< Updated upstream
-# US-24 – Gestione degli account da parte degli amministratori
-
-## User story
-Come amministratore, voglio poter monitorare e gestire gli account degli iscritti e degli addetti comunali alla piattaforma e visualizzare il registro delle operazioni, per garantire la sicurezza e il controllo degli accessi.
-
-## Criteri di accettazione
-- AC-US24-01: Given un amministratore autenticato, When consulta o modifica i dati non anagrafici (e-mail, numero di telefono) di un utente regolare, Then il sistema applica le modifiche rispettando i vincoli di unicità (200) o risponde 409 in caso di duplicato; i dati anagrafici restano di sola lettura.
-- AC-US24-02: Given un amministratore autenticato, When sospende, riattiva o elimina (previa conferma) un account utente regolare, Then lo stato dell'account viene aggiornato o i dati personali vengono rimossi (200/204).
-- AC-US24-03: Given un amministratore autenticato, When crea (associando codice fiscale e ruolo/funzionalità), modifica, sospende, riattiva o elimina un account di un addetto comunale, Then il sistema esegue l'operazione (201/200/204) impedendo codici fiscali duplicati (409).
-- AC-US24-04: Given una qualsiasi operazione di creazione, modifica, sospensione, riattivazione o eliminazione eseguita da un amministratore, When viene completata, Then il sistema registra un'entry immutabile nel log (autore, data/ora, tipo operazione, account coinvolto) consultabile tramite endpoint dedicato (200).
-- AC-US24-05: Given una richiesta alle API amministrative proveniente dalla rete pubblica o senza ruolo `amministratore`, When viene inviata, Then il sistema nega l'accesso (403).
-
-## Architettura (impatto sul diagramma dei componenti)
-
-
-## Classi (impatto sul diagramma delle classi)
-
-
-## API endpoint
-
-
-## Schema DB
-
-
-## Aree di concern
-
-=======
 # 📋 Spec — US-24 Gestione Account (SDD)
 
 ## 📌 1. Metadati della Feature
@@ -279,4 +251,3 @@ paths:
 ## ⚠️ 7. Aree di Concern e Punti Ambigui
 1. **Accesso lato server dedicato (RF1.3 / RF15)**: La specifica prevede che l'interfaccia admin non sia esposta su internet ma gestita via interfaccia lato server separata. Nei test automatici e nell'architettura REST corrente, è necessario stabilire se l'endpoint sia protetto da porta dedicata, token amministrativo speciale o middleware di whitelist IP, pur mantenendo la compatibilità con i test di integrazione standard via Supertest.
 2. **Conservazione Audit Log (RNF5)**: I log amministrativi devono essere conservati per $12$ mesi secondo le direttive GDPR/RNF5. Va implementata una politica di pulizia o archiviazione periodica dei record in `audit_logs` superiori a 12 mesi.
->>>>>>> Stashed changes
