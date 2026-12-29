@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+const mongoose = require('mongoose');
 
 const userPreferencesSchema = new mongoose.Schema(
   {
@@ -84,4 +84,4 @@ const userPreferencesSchema = new mongoose.Schema(
 
 const UserPreferences = mongoose.model('UserPreferences', userPreferencesSchema);
 
-export default UserPreferences;
+module.exports = UserPreferences;
