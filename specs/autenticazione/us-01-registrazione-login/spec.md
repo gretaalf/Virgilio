@@ -52,9 +52,9 @@ Scenario: AC-US01-04 - Login Addetto del Comune abilitato
   Then Il sistema riconosce il ruolo "Addetto" e concede l'accesso alle funzionalità comunali
     And Lo stato di risposta HTTP è 200 OK con token JWT e permessi di addetto
 
-Scenario: AC-US01-05 - Rifiuto Login Addetto non abilitato o sospeso
-  Given L'addetto tenta l'accesso ma il suo account risulta non abilitato, sospeso o disattivato
-  When L'addetto effettua l'autenticazione SPID/CIE
+Scenario: AC-US01-05 - Rifiuto Login non abilitato o sospeso
+  Given L'account dell'utente è in stato "sospeso" o "disattivato"
+  When L'utente effettua l'autenticazione SPID/CIE
   Then Il sistema blocca l'accesso
     And Lo stato di risposta HTTP è 403 Forbidden con errore di account non autorizzato
 
@@ -82,7 +82,7 @@ classDiagram
         +String email
         +String telefono
         +String ruolo
-        +Boolean abilitato
+        +String stato
         +Date createdAt
         +Date updatedAt
     }
@@ -98,8 +98,8 @@ classDiagram
 | `comuneResidenza` | `String` | Sì | Deve essere "Trento" | `null` |
 | `email` | `String` | Sì | Univoca, formato email valido | `null` |
 | `telefono` | `String` | No | Univoco se presente, formato telefonico | `null` |
-| `ruolo` | `String` | Sì | Enum: `['Utente', 'Addetto', 'Amministratore']` | `'Utente'` |
-| `abilitato` | `Boolean` | Sì | Per Addetti richiede `true` (impostato da Admin) | `true` per Utenti, `false` di default per Addetti prima di abilitazione |
+| `ruolo` | `String` | Sì | Enum: `['Utente', 'Addetto']` | `'Utente'` |
+| `stato` | `String` | Sì | Enum: `['Attivo', 'Sospeso', 'Disattivato']` | `attivo` |
 
 ---
 
@@ -181,7 +181,7 @@ paths:
 ## 🔒 5. Invarianti di Business e Sicurezza
 
 1. **Invariante 1 (Requisiti Anagrafici Rigidi)**: Un utente con ruolo `Utente` può essere registrato solo se possiede un'età $\ge 65$ anni e risulta residente nel Comune di Trento.
-2. **Invariante 2 (Controllo Abilitazione Addetti)**: Gli account con ruolo `Addetto` non possono eseguire il login se il flag `abilitato` è `false` o se l'account è sospeso/disattivato dall'amministratore.
+2. **Invariante 2 (Controllo Abilitazione)**: Solo gli account con stato = attivo possono accedere.
 3. **Invariante 3 (Assenza di Password Locali)**: Il sistema non deve memorizzare o richiedere password locali, affidando l'identificazione interamente agli attributi SPID/CIE simulati.
 
 ---
@@ -193,7 +193,7 @@ paths:
 - [ ] **TC-02 (Happy Path Registrazione)**: Nuova registrazione utente over 65 residente a Trento $\to$ HTTP 201 con token JWT.
 - [ ] **TC-03 (Requisito Età Non Rispettato)**: Tentativo di registrazione con età $< 65$ $\to$ HTTP 403 Forbidden.
 - [ ] **TC-04 (Residenza Non Valida)**: Tentativo di registrazione con residenza diversa da Trento $\to$ HTTP 403 Forbidden.
-- [ ] **TC-05 (Addetto Non Abilitato)**: Tentativo di login addetto con `abilitato: false` $\to$ HTTP 403 Forbidden.
+- [ ] **TC-05 (Addetto Non Abilitato)**: Tentativo di login addetto con `stato != 'Attivo'` $\to$ HTTP 403 Forbidden.
 - [ ] **TC-06 (Conflitto Unicità)**: Tentativo di registrazione con email o codice fiscale duplicato $\to$ HTTP 409 Conflict.
 
 ---
