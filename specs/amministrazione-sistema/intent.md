@@ -1,5 +1,5 @@
 # Intent: Amministrazione del sistema
-Autore: Greta La Ferla. Stato: bozza.
+Autore: Greta La Ferla. Stato: approvato.
 
 ## Problema
 La piattaforma necessita di un'area amministrativa isolata e protetta per abilitare gli addetti comunali (che non possono registrarsi autonomamente), gestire o sospendere gli account degli utenti e degli impiegati, tracciare tutte le operazioni sensibili per conformità normativa e monitorare in futuro lo stato dei componenti e i costi del server LLM.
