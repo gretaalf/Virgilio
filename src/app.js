@@ -3,6 +3,8 @@ const express = require('express');
 const app = express();
 app.use(express.json());
 
-// Le route US-02 (/api/v1/users/me/profile) verranno aggiunte nella fase GREEN
+// Route US-02 (/api/v1/users/me/profile)
+const usersRoutes = require('./routes/users');
+app.use('/api/v1/users', usersRoutes);
 
 module.exports = app;

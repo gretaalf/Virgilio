@@ -10,6 +10,47 @@ servers:
     description: Localhost
 
 paths:
+  /users/me/profile:
+    get:
+      summary: "Restituisce i dati del profilo dell'utente autenticato"
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profilo recuperato con successo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+        '401':
+          description: Token JWT mancante o non valido
+        '403':
+          description: Ruolo non autorizzato (richiesto ruolo utente)
+    put:
+      summary: "Aggiorna i recapiti modificabili (telefono ed e-mail) del profilo utente"
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdateRequest'
+      responses:
+        '200':
+          description: Profilo aggiornato con successo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+        '400':
+          description: Dati di input non validi o tentativo di modifica di campi in sola lettura
+        '401':
+          description: Token JWT mancante o non valido
+        '403':
+          description: Ruolo non autorizzato (richiesto ruolo utente)
+        '409':
+          description: Conflitto di unicità (e-mail o telefono già in uso da un altro utente)
   /users/me/preferences:
     get:
       summary: "Restituisce le preferenze attuali dell'utente autenticato (US-03)"
@@ -57,6 +98,39 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    UserProfileResponse:
+      type: object
+      properties:
+        anagraficaStatale:
+          type: object
+          description: Dati in sola lettura provenienti da SPID/CIE
+          properties:
+            nome:
+              type: string
+            cognome:
+              type: string
+            codiceFiscale:
+              type: string
+            residenza:
+              type: string
+        recapiti:
+          type: object
+          description: Dati modificabili dall'utente
+          properties:
+            email:
+              type: string
+              format: email
+            telefono:
+              type: string
+    UserProfileUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+        telefono:
+          type: string
     UserPreferences:
       type: object
       properties:

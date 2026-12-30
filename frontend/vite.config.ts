@@ -15,4 +15,14 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // In dev le chiamate `/api/...` del frontend (es. /api/v1/users/me/profile)
+  // vengono inoltrate al backend Express. Sovrascrivibile con VITE_API_TARGET.
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env.VITE_API_TARGET ?? 'http://localhost:3000',
+        changeOrigin: true,
+      },
+    },
+  },
 })

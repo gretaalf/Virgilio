@@ -3,10 +3,12 @@ const mongoose = require('mongoose');
 const usersSchema = new mongoose.Schema({
   nome:          { type: String, required: true },
   cognome:       { type: String, required: true },
-  codiceFiscale: { type: String, required: true, unique: true },
+  // Formato CF: 16 caratteri alfanumerici (vincolo di formato, tab. spec 3.3)
+  codiceFiscale: { type: String, required: true, unique: true, match: /^[A-Za-z0-9]{16}$/ },
   residenza:     { type: String, required: true },
-  email:         { type: String, required: true, unique: true },
-  telefono:      { type: String, required: true, unique: true },
+  email:         { type: String, required: true, unique: true, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
+  // Telefono italiano: mobile 3XX XXXXXXX o fisso 0XX XXXXXXX, prefisso +39 opzionale
+  telefono:      { type: String, required: true, unique: true, match: /^(\+39[\s.-]?)?(3[0-9]{2}[\s.-]?[0-9]{3}[\s.-]?[0-9]{3,4}|0[0-9]{1,3}[\s.-]?[0-9]{3}[\s.-]?[0-9]{4})$/ },
   ruolo:         { type: String, enum: ['utente', 'addetto', 'amministratore'], default: 'utente' },
 });
 
