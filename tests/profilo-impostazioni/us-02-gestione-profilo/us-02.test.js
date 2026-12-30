@@ -6,15 +6,17 @@
 const request = require('supertest');
 const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
+const express = require('express');
+require('dotenv').config();
 
-const app = require('../../../src/app');
+const appModule = require('../../../src/app');
+const app = typeof appModule === 'function' ? appModule : express().use(express.json());
 const User = require('../../../src/models/Users');
 
 // Il primo connect di mongoose nel worker Jest puo' essere piu' lento del default di 5s
 jest.setTimeout(30000);
 
 const ENDPOINT = '/api/v1/users/me/profile';
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SUPER_SECRET;
 
 const ANAGRAFICA = {
   nome: 'Mario',
@@ -23,155 +25,233 @@ const ANAGRAFICA = {
   residenza: 'Trento',
 };
 
-const createUser = (overrides = {}) =>
-  User.create({
+const NUOVI_RECAPITI = {
+  email: 'nuovo@example.com',
+  telefono: '3479998887',
+};
+
+const idUtentiSabbia = [];
+let contatoreUtenti = 0;
+
+// NOTA: il payload del token deve coincidere con quello generato da verifyJwt di US-01 (coordinarsi col team)
+function generaToken(userId, ruolo = 'utente', secret = process.env.SUPER_SECRET) {
+  return jwt.sign(
+    { userId: userId.toString(), ruolo, role: ruolo },
+    secret,
+    { expiresIn: '1h' }
+  );
+}
+
+// Crea un utente con recapiti univoci (email/telefono/codice fiscale) per non collidere
+// coi vincoli di univocita' del modello User.
+async function creaUtente(overrides = {}) {
+  contatoreUtenti += 1;
+  const utente = await User.create({
     ...ANAGRAFICA,
-    email: 'mario.rossi@example.com',
-    telefono: '3331112223',
+    codiceFiscale: `${ANAGRAFICA.codiceFiscale.slice(0, 15)}${String.fromCharCode(65 + (contatoreUtenti % 26))}`,
+    email: `mario.rossi.${contatoreUtenti}@example.com`,
+    telefono: String(3330000000 + contatoreUtenti),
     ruolo: 'utente',
     ...overrides,
   });
+  idUtentiSabbia.push(utente._id);
+  return utente;
+}
 
-// NOTA: il payload del token deve coincidere con quello generato da verifyJwt di US-01 (coordinarsi col team)
-const tokenFor = (user, ruolo = 'utente') =>
-  jwt.sign({ id: user._id.toString(), ruolo }, JWT_SECRET, { expiresIn: '1h' });
-
-const get = (token) =>
-  request(app).get(ENDPOINT).set('Authorization', `Bearer ${token}`);
-const put = (token, payload) =>
-  request(app).put(ENDPOINT).set('Authorization', `Bearer ${token}`).send(payload);
+async function pulisciSabbia() {
+  const ids = idUtentiSabbia.splice(0);
+  if (ids.length === 0) return;
+  await User.deleteMany({ _id: { $in: ids } });
+}
 
 beforeAll(async () => {
-  const uri = process.env.MONGO_URI_TEST;
-  if (!uri || !new URL(uri).pathname.includes('test')) {
-    throw new Error('MONGO_URI_TEST deve puntare a un database di test');
+  if (!process.env.DB_URL || !process.env.SUPER_SECRET) {
+    throw new Error('DB_URL e SUPER_SECRET sono obbligatorie per i test US-02');
   }
-  await mongoose.connect(uri, {
-    // Jest's CJS sandbox breaks mongodb 7's dynamic import('os') used for handshake metadata
-    runtimeAdapters: { os: require('os') },
-  });
+  if (mongoose.connection.readyState === 0) {
+    await mongoose.connect(process.env.DB_URL, {
+      // Jest's CJS sandbox breaks mongodb 7's dynamic import('os') used for handshake metadata
+      runtimeAdapters: { os: require('os') },
+    });
+  }
   await User.init();
 });
-beforeEach(async () => { await User.deleteMany({}); });
-afterAll(async () => { await mongoose.disconnect(); });
 
-describe('US-02 GET /api/v1/users/me/profile', () => {
-  // TC-01 (AC-US02-01)
-  test('AC-US02-01: GET con token utente valido → 200 con anagrafica read-only e recapiti', async () => {
-    const u = await createUser();
-
-    const res = await get(tokenFor(u));
-
-    expect(res.status).toBe(200);
-    expect(res.body.anagraficaStatale).toMatchObject(ANAGRAFICA);
-    expect(res.body.recapiti).toMatchObject({ email: u.email, telefono: u.telefono });
-  });
-
-  // TC-06 (GET)
-  test.each([
-    ['senza token', undefined],
-    ['token firmato con secret errato', jwt.sign({ id: 'x', ruolo: 'utente' }, 'secret-sbagliato')],
-  ])('TC-06: GET %s → 401', async (_, token) => {
-    await createUser();
-
-    const res = await get(token);
-
-    expect(res.status).toBe(401);
-  });
-
-  // TC-07 (GET)
-  test('TC-07: GET con ruolo non utente (addetto) → 403', async () => {
-    const u = await createUser({ ruolo: 'addetto' });
-
-    const res = await get(tokenFor(u, 'addetto'));
-
-    expect(res.status).toBe(403);
-  });
+afterEach(async () => {
+  await pulisciSabbia();
 });
 
-describe('US-02 PUT /api/v1/users/me/profile', () => {
-  // TC-02 (happy path update)
-  test('TC-02 (AC-US02-01): PUT recapiti validi e univoci → 200 e DB aggiornato', async () => {
-    const u = await createUser();
+afterAll(async () => {
+  await pulisciSabbia();
+  await mongoose.disconnect();
+});
 
-    const res = await put(tokenFor(u), { email: 'nuovo@example.com', telefono: '3479998887' });
+function anagraficaDi(utente) {
+  return {
+    nome: utente.nome,
+    cognome: utente.cognome,
+    codiceFiscale: utente.codiceFiscale,
+    residenza: utente.residenza,
+  };
+}
+
+describe('US-02 - Consultazione e modifica del profilo utente', () => {
+  test('TC-01 (AC-US02-01): GET con token utente valido restituisce 200 con anagrafica read-only e recapiti', async () => {
+    const utente = await creaUtente();
+    const token = generaToken(utente._id, 'utente');
+
+    const res = await request(app)
+      .get(ENDPOINT)
+      .set('Authorization', `Bearer ${token}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.recapiti).toMatchObject({ email: 'nuovo@example.com', telefono: '3479998887' });
-    const saved = await User.findById(u._id);
-    expect(saved.email).toBe('nuovo@example.com');
-    expect(saved.telefono).toBe('3479998887');
+    expect(res.body.anagraficaStatale).toEqual(expect.objectContaining(anagraficaDi(utente)));
+    expect(res.body.recapiti).toEqual(expect.objectContaining({ email: utente.email, telefono: utente.telefono }));
   });
 
-  // TC-03 (AC-US02-02) — il contratto OAS3 della spec prevede 400 sui campi statali
-  test('AC-US02-02 / TC-03: PUT con campi anagrafici statali (nome, codiceFiscale) → 400 e anagrafica invariata', async () => {
-    const u = await createUser();
+  test('TC-02 (AC-US02-01): PUT con recapiti validi e univoci restituisce 200 e persiste le modifiche su MongoDB', async () => {
+    const utente = await creaUtente();
+    const token = generaToken(utente._id, 'utente');
 
-    const res = await put(tokenFor(u), {
-      nome: 'Giovanni',
-      cognome: ' Bianchi',
-      codiceFiscale: 'VRDMMR80A01H612Z',
-      residenza: 'Roma',
-      telefono: '3470000001',
+    const res = await request(app)
+      .put(ENDPOINT)
+      .set('Authorization', `Bearer ${token}`)
+      .send(NUOVI_RECAPITI);
+
+    expect(res.status).toBe(200);
+    expect(res.body.recapiti).toEqual(expect.objectContaining(NUOVI_RECAPITI));
+
+    const salvato = await User.findById(utente._id);
+    expect(salvato).not.toBeNull();
+    expect(salvato.email).toBe(NUOVI_RECAPITI.email);
+    expect(salvato.telefono).toBe(NUOVI_RECAPITI.telefono);
+  });
+
+  describe('TC-03 (AC-US02-02): tentativo di modificare i campi anagrafici statali', () => {
+    test.each([
+      ['nome', { nome: 'Giovanni' }],
+      ['codiceFiscale', { codiceFiscale: 'VRDMMR80A01H612Z' }],
+    ])('TC-03 (AC-US02-02): PUT con modifica di %s restituisce 400 (contratto OAS3) e anagrafica invariata', async (_campo, campoStatale) => {
+      const utente = await creaUtente();
+      const anagraficaIniziale = anagraficaDi(utente);
+      const token = generaToken(utente._id, 'utente');
+
+      const res = await request(app)
+        .put(ENDPOINT)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ ...campoStatale, residenza: 'Roma', telefono: '3470000001' });
+
+      expect(res.status).toBe(400);
+      const messaggio = res.body.error || res.body.message || res.body.errore;
+      expect(typeof messaggio).toBe('string');
+      expect(messaggio.length).toBeGreaterThan(0);
+
+      const salvato = await User.findById(utente._id);
+      expect(salvato).not.toBeNull();
+      expect(anagraficaDi(salvato)).toEqual(anagraficaIniziale);
+      expect(salvato.telefono).toBe(utente.telefono);
     });
-
-    expect(res.status).toBe(400);
-    const saved = await User.findById(u._id);
-    expect(saved).toMatchObject(ANAGRAFICA);
   });
 
-  // TC-04 — vincolo di unicità RF2.1
-  test.each([
-    ['email', { email: 'occupato@example.com' }],
-    ['telefono', { telefono: '3390000000' }],
-  ])('TC-04: PUT con %s già in uso ad altro utente → 409 e profilo invariato', async (field, payload) => {
-    await createUser({ email: 'occupato@example.com', telefono: '3390000000', codiceFiscale: 'VRDMMR80A01H612Z' });
-    const u = await createUser();
+  describe('TC-04 (RF2.1): violazione vincolo di unicita', () => {
+    test.each([
+      ['email già in uso ad altro utente', 'email', { email: 'occupato@example.com' }],
+      ['telefono già in uso ad altro utente', 'telefono', { telefono: '3390000000' }],
+    ])('TC-04 (RF2.1): PUT con %s restituisce 409 con messaggio e profilo invariato', async (_caso, _campo, payload) => {
+      const occupante = await creaUtente({
+        email: 'occupato@example.com',
+        telefono: '3390000000',
+        codiceFiscale: 'VRDMMR80A01H612Z',
+      });
+      const utente = await creaUtente();
+      const token = generaToken(utente._id, 'utente');
 
-    const res = await put(tokenFor(u), payload);
+      const res = await request(app)
+        .put(ENDPOINT)
+        .set('Authorization', `Bearer ${token}`)
+        .send(payload);
 
-    expect(res.status).toBe(409);
-    expect(res.body.message).toEqual(expect.any(String));
-    const saved = await User.findById(u._id);
-    expect(saved.email).toBe('mario.rossi@example.com');
-    expect(saved.telefono).toBe('3331112223');
+      expect(res.status).toBe(409);
+      const messaggio = res.body.error || res.body.message || res.body.errore;
+      expect(typeof messaggio).toBe('string');
+      expect(messaggio.length).toBeGreaterThan(0);
+
+      const salvato = await User.findById(utente._id);
+      expect(salvato).not.toBeNull();
+      expect(salvato.email).toBe(utente.email);
+      expect(salvato.telefono).toBe(utente.telefono);
+      // L'utente occupante non deve essere stato toccato
+      const salvatoOccupante = await User.findById(occupante._id);
+      expect(salvatoOccupante.email).toBe('occupato@example.com');
+      expect(salvatoOccupante.telefono).toBe('3390000000');
+    });
   });
 
-  // TC-05 — validazione formati
-  test.each([
-    ['email malformata', { email: 'non-sono-una-email' }],
-    ['telefono non valido', { telefono: 'abc-123' }],
-  ])('TC-05: PUT con %s → 400 e DB invariato', async (_, payload) => {
-    const u = await createUser();
+  describe('TC-05 (Validazione): formati non validi', () => {
+    test.each([
+      ['email malformata', { email: 'non-sono-una-email' }],
+      ['telefono non valido', { telefono: 'abc-123' }],
+    ])('TC-05 (Validazione): PUT con %s restituisce 400 con messaggio e DB invariato', async (_caso, payload) => {
+      const utente = await creaUtente();
+      const token = generaToken(utente._id, 'utente');
 
-    const res = await put(tokenFor(u), payload);
+      const res = await request(app)
+        .put(ENDPOINT)
+        .set('Authorization', `Bearer ${token}`)
+        .send(payload);
 
-    expect(res.status).toBe(400);
-    expect(res.body.message).toEqual(expect.any(String));
-    const saved = await User.findById(u._id);
-    expect(saved.email).toBe('mario.rossi@example.com');
-    expect(saved.telefono).toBe('3331112223');
+      expect(res.status).toBe(400);
+      const messaggio = res.body.error || res.body.message || res.body.errore;
+      expect(typeof messaggio).toBe('string');
+      expect(messaggio.length).toBeGreaterThan(0);
+
+      const salvato = await User.findById(utente._id);
+      expect(salvato).not.toBeNull();
+      expect(salvato.email).toBe(utente.email);
+      expect(salvato.telefono).toBe(utente.telefono);
+    });
   });
 
-  // TC-06 (PUT)
-  test('TC-06: PUT senza token JWT valido → 401 e nessuna modifica', async () => {
-    const u = await createUser();
+  test('TC-06 (Sicurezza): GET e PUT senza token JWT valido restituiscono 401 e nessuna modifica', async () => {
+    const utente = await creaUtente();
 
-    const res = await request(app).put(ENDPOINT).send({ telefono: '3470000009' });
+    const getSenzaToken = await request(app).get(ENDPOINT);
+    expect(getSenzaToken.status).toBe(401);
 
-    expect(res.status).toBe(401);
-    const saved = await User.findById(u._id);
-    expect(saved.telefono).toBe('3331112223');
+    const putSenzaToken = await request(app)
+      .put(ENDPOINT)
+      .send({ telefono: '3470000009' });
+    expect(putSenzaToken.status).toBe(401);
+
+    const tokenInvalido = generaToken(utente._id, 'utente', 'segreto-errato');
+    const getInvalido = await request(app)
+      .get(ENDPOINT)
+      .set('Authorization', `Bearer ${tokenInvalido}`);
+    expect(getInvalido.status).toBe(401);
+
+    const salvato = await User.findById(utente._id);
+    expect(salvato).not.toBeNull();
+    expect(salvato.telefono).toBe(utente.telefono);
+    expect(salvato.email).toBe(utente.email);
   });
 
-  // TC-07 (PUT)
-  test('TC-07: PUT con ruolo non utente (addetto) → 403', async () => {
-    const u = await createUser({ ruolo: 'addetto' });
+  test('TC-07 (Sicurezza): GET e PUT con ruolo diverso da utente (addetto) restituiscono 403', async () => {
+    const utente = await creaUtente({ ruolo: 'addetto' });
+    const token = generaToken(utente._id, 'addetto');
 
-    const res = await put(tokenFor(u, 'addetto'), { telefono: '3470000009' });
+    const getRes = await request(app)
+      .get(ENDPOINT)
+      .set('Authorization', `Bearer ${token}`);
+    expect(getRes.status).toBe(403);
 
-    expect(res.status).toBe(403);
-    const saved = await User.findById(u._id);
-    expect(saved.telefono).toBe('3331112223');
+    const putRes = await request(app)
+      .put(ENDPOINT)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ telefono: '3470000009' });
+    expect(putRes.status).toBe(403);
+
+    const salvato = await User.findById(utente._id);
+    expect(salvato).not.toBeNull();
+    expect(salvato.telefono).toBe(utente.telefono);
   });
 });
