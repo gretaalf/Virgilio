@@ -9,7 +9,7 @@
 - **Autore / Studente**: `Gioele Bellani / 06`
 - **Sprint di Riferimento**: `Sprint 1`
 - **Data di Redazione Specifica**: `[2026-12-28]`
-- **Stato Specifica**: `IN REVIEW`
+- **Stato Specifica**: `APPROVED`
 
 ---
 
@@ -35,7 +35,7 @@ Scenario: AC-US01-01 - Login con successo Utente Anziano già registrato
 Scenario: AC-US01-02 - Prima registrazione Utente Anziano idoneo
   Given L'utente non è ancora registrato nel sistema
     And L'attributo SPID/CIE indica età >= 65 anni e residenza nel Comune di Trento
-  When L'utente avvia la registrazione tramite SPID/CIE e compila i dati obbligatori (email, consenso privacy)
+  When L'utente avvia la registrazione tramite SPID/CIE e compila i dati obbligatori (email, numero di telefono)
   Then Il sistema crea un nuovo account con ruolo "Utente"
     And Lo stato di risposta HTTP è 201 Created con il token di sessione JWT
 
@@ -47,20 +47,20 @@ Scenario: AC-US01-03 - Rifiuto registrazione per requisiti non soddisfatti (Età
     And Lo stato di risposta HTTP è 403 Forbidden con un messaggio esplicito di errore
 
 Scenario: AC-US01-04 - Login Addetto del Comune abilitato
-  Given L'addetto possiede un codice fiscale abilitato dall'amministratore (RF15.1)
+  Given L'addetto possiede un codice fiscale inserito dall'amministratore (RF15.1)
   When L'addetto effettua l'accesso tramite SPID/CIE
-  Then Il sistema riconosce il ruolo "Addetto" e concede l'accesso alle funzionalità comunali
-    And Lo stato di risposta HTTP è 200 OK con token JWT e permessi di addetto
+  Then Il sistema verifica l'identità e restituisce un token di sessione valido (JWT)
+    And Lo stato di risposta HTTP è 200 OK con i dati del profilo e il ruolo "Addetto"
 
 Scenario: AC-US01-05 - Rifiuto Login non abilitato o sospeso
-  Given L'account dell'utente è in stato "sospeso" o "disattivato"
+  Given L'account dell'utente è in stato "Sospeso" o "Disattivato"
   When L'utente effettua l'autenticazione SPID/CIE
   Then Il sistema blocca l'accesso
     And Lo stato di risposta HTTP è 403 Forbidden con errore di account non autorizzato
 
-Scenario: AC-US01-06 - Unicità dei dati di contatto (email / telefono / codice fiscale)
-  Given Esiste già un utente registrato con una determinata email o codice fiscale
-  When Un nuovo utente tenta di completare la registrazione inserendo la stessa email o lo stesso codice fiscale
+Scenario: AC-US01-06 - Unicità dei dati di contatto (email / telefono)
+  Given Esiste già un utente registrato con una determinata email 
+  When Un nuovo utente tenta di completare la registrazione inserendo la stessa email o lo stesso numero di telefono
   Then Il sistema rileva il conflitto
     And Lo stato di risposta HTTP è 409 Conflict con dettaglio del campo duplicato
 ```
@@ -97,9 +97,9 @@ classDiagram
 | `dataNascita` | `Date` | Sì | Calcolo età >= 65 anni | `null` |
 | `comuneResidenza` | `String` | Sì | Deve essere "Trento" | `null` |
 | `email` | `String` | Sì | Univoca, formato email valido | `null` |
-| `telefono` | `String` | No | Univoco se presente, formato telefonico | `null` |
+| `telefono` | `String` | No | Univoco, formato telefonico | `null` |
 | `ruolo` | `String` | Sì | Enum: `['Utente', 'Addetto']` | `'Utente'` |
-| `stato` | `String` | Sì | Enum: `['Attivo', 'Sospeso', 'Disattivato']` | `attivo` |
+| `stato` | `String` | Sì | Enum: `['Attivo', 'Sospeso', 'Disattivato']` | `'Attivo'` |
 
 ---
 
@@ -107,14 +107,14 @@ classDiagram
 
 ### 4.1 Dettagli Endpoint
 - **Metodo HTTP**: `POST`
-- **Path**: `/api/v1/auth/spid-cie-login`
+- **Path**: `/auth/login`
 - **Autenticazione**: Nessuna (Pubblico)
 - **Ruoli ammessi**: `[Utente anonimo]`
 
 ### 4.2 Specifica OAS3 (Estratto YAML)
 ```yaml
 paths:
-  /api/v1/auth/spid-cie-login:
+  /auth/login:
     post:
       summary: "Autenticazione o registrazione tramite mock SPID/CIE"
       requestBody:
@@ -130,6 +130,7 @@ paths:
                 - dataNascita
                 - comuneResidenza
                 - email
+                - telefono
               properties:
                 codiceFiscale:
                   type: string
@@ -144,7 +145,6 @@ paths:
                   type: string
                 email:
                   type: string
-                  format: email
                 telefono:
                   type: string
       responses:
@@ -171,7 +171,7 @@ paths:
                   user:
                     type: object
         '403':
-          description: Requisiti non soddisfatti (es. età < 65, residenza non a Trento, account addetto non abilitato)
+          description: Requisiti non soddisfatti (es. età < 65, residenza non a Trento, stato account 'Sospeso' o 'Disattivato')
         '409':
           description: Conflitto per unicità (email o codice fiscale già esistenti)
 ```
@@ -181,7 +181,7 @@ paths:
 ## 🔒 5. Invarianti di Business e Sicurezza
 
 1. **Invariante 1 (Requisiti Anagrafici Rigidi)**: Un utente con ruolo `Utente` può essere registrato solo se possiede un'età $\ge 65$ anni e risulta residente nel Comune di Trento.
-2. **Invariante 2 (Controllo Abilitazione)**: Solo gli account con stato = attivo possono accedere.
+2. **Invariante 2 (Controllo Abilitazione)**: Solo gli account con stato = 'Attivo' possono accedere.
 3. **Invariante 3 (Assenza di Password Locali)**: Il sistema non deve memorizzare o richiedere password locali, affidando l'identificazione interamente agli attributi SPID/CIE simulati.
 
 ---
@@ -189,12 +189,14 @@ paths:
 ## 🧪 6. Specifiche dei Test (Test-Driven Specification)
 
 ### 6.1 Casi di Test di Unità / Controller (`app/tests/auth.test.js`)
-- [ ] **TC-01 (Happy Path Login)**: Accesso con credenziali SPID di utente esistente $\to$ HTTP 200 con token JWT.
+- [ ] **TC-01 (Happy Path Login Utente)**: Accesso con credenziali SPID associate al ruolo 'Utente' $\to$ HTTP 200 con token JWT.
 - [ ] **TC-02 (Happy Path Registrazione)**: Nuova registrazione utente over 65 residente a Trento $\to$ HTTP 201 con token JWT.
 - [ ] **TC-03 (Requisito Età Non Rispettato)**: Tentativo di registrazione con età $< 65$ $\to$ HTTP 403 Forbidden.
 - [ ] **TC-04 (Residenza Non Valida)**: Tentativo di registrazione con residenza diversa da Trento $\to$ HTTP 403 Forbidden.
-- [ ] **TC-05 (Addetto Non Abilitato)**: Tentativo di login addetto con `stato != 'Attivo'` $\to$ HTTP 403 Forbidden.
-- [ ] **TC-06 (Conflitto Unicità)**: Tentativo di registrazione con email o codice fiscale duplicato $\to$ HTTP 409 Conflict.
+- [ ] **TC-05 (Happy Path Login Addetto)**: Accesso con credenziali SPID associate al ruolo 'Addetto' $\to$ HTTP 200 con token JWT.
+- [ ] **TC-06 (Account Sospeso)**: Tentativo di login con `stato == 'Sospeso'` $\to$ HTTP 403 Forbidden.
+- [ ] **TC-07 (Account Disattivato)**: Tentativo di login con `stato == 'Disattivato'` $\to$ HTTP 403 Forbidden.
+- [ ] **TC-08 (Conflitto Unicità)**: Tentativo di registrazione con email o numero di telefono duplicato $\to$ HTTP 409 Conflict.
 
 ---
 

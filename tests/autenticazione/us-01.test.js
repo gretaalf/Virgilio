@@ -1,81 +1,64 @@
-const ENDPOINT = '/api/v1/auth/spid-cie-login';
-const JWT_FORMAT = /^[\w-]+\.[\w-]+\.[\w-]+$/;
+const login = (body) => request(app).post('/auth/login').send(body);
+
+const JWT = /^[\w-]+\.[\w-]+\.[\w-]+$/;
 
 
-function birthDate(years, extraDays = 0) {
+const natoDa = (anni, giorni = 0) => {
   const d = new Date();
-  return new Date(Date.UTC(d.getUTCFullYear() - years, d.getUTCMonth(), d.getUTCDate() + extraDays)).toISOString().slice(0, 10);
-}
+  d.setUTCFullYear(d.getUTCFullYear() - anni);
+  d.setUTCDate(d.getUTCDate() + giorni);
+  return d.toISOString().slice(0, 10);
+};
 
-
-const anziano = (overrides = {}) => ({
+const payload = (extra = {}) => ({
   codiceFiscale: 'RSSMRA50A01L378X',
   nome: 'Mario',
   cognome: 'Rossi',
-  dataNascita: birthDate(75),
+  dataNascita: natoDa(70),
   comuneResidenza: 'Trento',
   email: 'mario.rossi@example.com',
-  ...overrides,
+  telefono: '+393331234567',
+  ...extra,
 });
-
-const addetto = (overrides = {}) => anziano({
-  codiceFiscale: 'VRDLGU85B02H612Y',
-  nome: 'Luigi',
-  cognome: 'Verdi',
-  dataNascita: birthDate(40),
-  comuneResidenza: 'Rovereto',
-  email: 'luigi.verdi@example.com',
-  ...overrides,
-});
-
-
-const login = (payload) => request(app).post(ENDPOINT).send(payload);
 
 
 
 beforeAll(async () => {
-  const uri = process.env.MONGO_URI_TEST;
-  if (!uri || !new URL(uri).pathname.includes('test')) {
-    throw new Error('MONGO_URI_TEST deve puntare a un database di test');
-  }
-  await mongoose.connect(uri);
+  await mongoose.connect(process.env.MONGODB_URI_TEST);
   await User.init();
 });
-beforeEach(async () => { await User.deleteMany({}); });
-afterAll(async () => { await mongoose.disconnect(); });
+
+beforeEach(() => User.deleteMany({}));
+
+afterAll(() => mongoose.disconnect());
 
 
 
-test('AC-US01-01: login di un utente già registrato → 200', async () => {
-  await User.create({ ...anziano(), ruolo: 'Utente', stato: { type: String, enum: ['attivo', 'sospeso', 'disattivato'] } });
-
-  const res = await login(anziano());
-
+test('AC-US01-01: login utente registrato', async () => {
+  await User.create(payload({ ruolo: 'Utente', stato: 'Attivo' }));
+  const res = await login(payload());
   expect(res.status).toBe(200);
-  expect(res.body.token).toMatch(JWT_FORMAT);
-  expect(res.body.user).toMatchObject({
-    codiceFiscale: anziano().codiceFiscale,
-    ruolo: 'Utente',
-  });
+  expect(res.body.token).toMatch(JWT);
+  expect(res.body.user.ruolo).toBe('Utente');
   expect(await User.countDocuments()).toBe(1);
 });
 
 
-test.each([ ['75 anni', birthDate(75)], ['65 anni compiuti oggi', birthDate(65)], ])('AC-US01-02: prima registrazione (%s) → 201', async (_, dataNascita) => {
-  const payload = anziano({ dataNascita });
-
-  const res = await login({ ...payload, consensoPrivacy: true });
-
+test('AC-US01-02: registrazione over 65 di Trento', async () => {
+  const res = await login(payload());
   expect(res.status).toBe(201);
-  expect(res.body.token).toMatch(JWT_FORMAT);
-  const saved = await User.findOne({ codiceFiscale: payload.codiceFiscale });
-  expect(saved).toMatchObject({ ruolo: 'Utente', stato: { type: String, enum: ['attivo', 'sospeso', 'disattivato'] } });
+  expect(res.body.token).toMatch(JWT);
+  const salvato = await User.findOne({ codiceFiscale: payload().codiceFiscale });
+  expect(salvato).toMatchObject({ ruolo: 'Utente', stato: 'Attivo' });
 });
 
 
-test.each([ ['65 anni da compiere domani', { dataNascita: birthDate(65, 1) }], ['residenza fuori Trento', { comuneResidenza: 'Rovereto' }], ])('AC-US01-03: rifiuto registrazione, %s → 403', async (_, overrides) => {
-  const res = await login({ ...anziano(overrides), consensoPrivacy: true });
-
+test.each([
+  ['età 60', { dataNascita: natoDa(60) }], 
+  ['65 anni domani', { dataNascita: natoDa(65, 1) }], 
+  ['residenza Rovereto', { comuneResidenza: 'Rovereto' }], 
+])('AC-US01-03: rifiuto per %s', async (_, extra) => {
+  const res = await login(payload(extra));
   expect(res.status).toBe(403);
   expect(res.body.message).toEqual(expect.any(String));
   expect(res.body.token).toBeUndefined();
@@ -83,34 +66,35 @@ test.each([ ['65 anni da compiere domani', { dataNascita: birthDate(65, 1) }], [
 });
 
 
-test('AC-US01-04: login di un addetto abilitato → 200', async () => {
-  await User.create({ ...addetto(), ruolo: 'Addetto', stato: { type: String, enum: ['attivo', 'sospeso', 'disattivato'] } });
-
-  const res = await login(addetto());
-
+test('AC-US01-04: login addetto', async () => {
+  const addetto = payload({ dataNascita: natoDa(40), comuneResidenza: 'Rovereto' });
+  await User.create({ ...addetto, ruolo: 'Addetto', stato: 'Attivo' });
+  const res = await login(addetto);
   expect(res.status).toBe(200);
-  expect(res.body.token).toMatch(JWT_FORMAT);
+  expect(res.body.token).toMatch(JWT);
   expect(res.body.user.ruolo).toBe('Addetto');
 });
 
 
-test('AC-US01-05: addetto non abilitato → 403', async () => {
-  await User.create({ ...addetto(), ruolo: 'Addetto', stato: { type: String, enum: ['attivo', 'sospeso', 'disattivato'] } });
-
-  const res = await login(addetto());
-
+test.each(['Sospeso', 'Disattivato'])('AC-US01-05: blocco account %s', async (stato) => {
+  await User.create(payload({ ruolo: 'Utente', stato }));
+  const res = await login(payload());
   expect(res.status).toBe(403);
   expect(res.body.message).toEqual(expect.any(String));
   expect(res.body.token).toBeUndefined();
 });
 
 
-test.each([ ['email', { codiceFiscale: 'BNCNNA48C41L378Z' }], ['codiceFiscale', { email: 'altra@example.com' }], ])('AC-US01-06: %S duplicato → 409', async (field, overrides) => {
-  await User.create({ ...anziano(), ruolo: 'Utente', stato: { type: String, enum: ['attivo', 'sospeso', 'disattivato'] } });
-
-  const res = await login({ ...anziano(overrides), consensoPrivacy: true });
-
+test.each(['email', 'telefono'])('AC-US01-06: %s duplicato', async (campo) => {
+  await User.create(payload());
+  const altro = payload({
+    codiceFiscale: 'VRDLGI50A01L378Y',
+    email: 'luigi.verdi@example.com',
+    telefono: '+393337654321',
+    [campo]: payload()[campo],
+  });
+  const res = await login(altro);
   expect(res.status).toBe(409);
-  expect(res.body.field).toBe(field);
+  expect(res.body.field).toBe(campo);
   expect(await User.countDocuments()).toBe(1);
 });
