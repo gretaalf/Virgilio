@@ -3,9 +3,9 @@ id: PLAN-AUT-US01
 
 ## tasks
 1. task_id: 1
-   description: Scrittura dei test automatici per US-01 in app/tests/auth.test.js
+   description: Scrittura dei test automatici per US-01 in tests/autenticazione/us-01.test.js
    files_to_create:
-     - app/tests/auth.test.js
+     - tests/autenticazione/us-01.test.js
    files_to_modify: []
    dependencies: []
    associated_acs:
@@ -19,7 +19,7 @@ id: PLAN-AUT-US01
 2. task_id: 2
    description: Implementazione del modello Mongoose User con validazioni e indici di unicità
    files_to_create:
-     - app/models/user.model.js
+     - src/models/user.model.js
    files_to_modify: []
    dependencies: [1]
    associated_acs:
@@ -29,8 +29,8 @@ id: PLAN-AUT-US01
 3. task_id: 3
    description: Implementazione della logica di autenticazione e registrazione nel controller e rotte auth
    files_to_create:
-     - app/controllers/auth.controller.js
-     - app/routes/auth.routes.js
+     - src/controllers/auth.controller.js
+     - src/routes/auth.routes.js
    files_to_modify:
      - src/app.js
    dependencies: [2]
@@ -57,7 +57,7 @@ id: PLAN-AUT-US01
      - AC-US01-06
 
 ## test_specification
-- Test file: `app/tests/auth.test.js`
+- Test file: `tests/autenticazione/us-01.test.js`
 - Framework: Jest + Supertest
 - Test cases:
   - TC-01: Happy Path Login Utente (verifica AC-US01-01) -> HTTP 200 con JWT e ruolo 'Utente'.

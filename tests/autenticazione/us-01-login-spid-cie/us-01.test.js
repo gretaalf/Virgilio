@@ -1,7 +1,13 @@
+const request = require('supertest');
+const mongoose = require('mongoose');
+require('dotenv').config();
+const jwt = require('jsonwebtoken');
+const app = require('../../../src/app');
+const User = require('../../../src/models/user.model');
+
 const login = (body) => request(app).post('/auth/login').send(body);
 
 const JWT = /^[\w-]+\.[\w-]+\.[\w-]+$/;
-
 
 const natoDa = (anni, giorni = 0) => {
   const d = new Date();
@@ -21,20 +27,27 @@ const payload = (extra = {}) => ({
   ...extra,
 });
 
-
-
 beforeAll(async () => {
-  await mongoose.connect(process.env.MONGODB_URI_TEST);
+  const mongoUri = process.env.DB_URL || process.env.MONGODB_URI_TEST || 'mongodb://127.0.0.1:27017/virgilio_test';
+  if (mongoose.connection.readyState === 0) {
+    await mongoose.connect(mongoUri, { directConnection: true, serverSelectionTimeoutMS: 2000 });
+  }
   await User.init();
+}, 10000);
+
+beforeEach(async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await User.deleteMany({});
+  }
 });
 
-beforeEach(() => User.deleteMany({}));
+afterAll(async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
+});
 
-afterAll(() => mongoose.disconnect());
-
-
-
-test('AC-US01-01: login utente registrato', async () => {
+test('TC-01: Happy Path Login Utente (verifica AC-US01-01)', async () => {
   await User.create(payload({ ruolo: 'Utente', stato: 'Attivo' }));
   const res = await login(payload());
   expect(res.status).toBe(200);
@@ -43,8 +56,7 @@ test('AC-US01-01: login utente registrato', async () => {
   expect(await User.countDocuments()).toBe(1);
 });
 
-
-test('AC-US01-02: registrazione over 65 di Trento', async () => {
+test('TC-02: Happy Path Registrazione (verifica AC-US01-02)', async () => {
   const res = await login(payload());
   expect(res.status).toBe(201);
   expect(res.body.token).toMatch(JWT);
@@ -52,12 +64,10 @@ test('AC-US01-02: registrazione over 65 di Trento', async () => {
   expect(salvato).toMatchObject({ ruolo: 'Utente', stato: 'Attivo' });
 });
 
-
 test.each([
-  ['età 60', { dataNascita: natoDa(60) }], 
-  ['65 anni domani', { dataNascita: natoDa(65, 1) }], 
-  ['residenza Rovereto', { comuneResidenza: 'Rovereto' }], 
-])('AC-US01-03: rifiuto per %s', async (_, extra) => {
+  ['età 60', { dataNascita: natoDa(60) }],
+  ['65 anni domani', { dataNascita: natoDa(65, 1) }],
+])('TC-03: Requisito Età Non Rispettato (verifica AC-US01-03) - %s', async (_, extra) => {
   const res = await login(payload(extra));
   expect(res.status).toBe(403);
   expect(res.body.message).toEqual(expect.any(String));
@@ -65,8 +75,15 @@ test.each([
   expect(await User.countDocuments()).toBe(0);
 });
 
+test('TC-04: Rifiuto Residenza Non Valida (verifica AC-US01-03)', async () => {
+  const res = await login(payload({ comuneResidenza: 'Rovereto' }));
+  expect(res.status).toBe(403);
+  expect(res.body.message).toEqual(expect.any(String));
+  expect(res.body.token).toBeUndefined();
+  expect(await User.countDocuments()).toBe(0);
+});
 
-test('AC-US01-04: login addetto', async () => {
+test('TC-05: Happy Path Login Addetto (verifica AC-US01-04)', async () => {
   const addetto = payload({ dataNascita: natoDa(40), comuneResidenza: 'Rovereto' });
   await User.create({ ...addetto, ruolo: 'Addetto', stato: 'Attivo' });
   const res = await login(addetto);
@@ -75,17 +92,23 @@ test('AC-US01-04: login addetto', async () => {
   expect(res.body.user.ruolo).toBe('Addetto');
 });
 
-
-test.each(['Sospeso', 'Disattivato'])('AC-US01-05: blocco account %s', async (stato) => {
-  await User.create(payload({ ruolo: 'Utente', stato }));
+test('TC-06: Account Sospeso (verifica AC-US01-05)', async () => {
+  await User.create(payload({ ruolo: 'Utente', stato: 'Sospeso' }));
   const res = await login(payload());
   expect(res.status).toBe(403);
   expect(res.body.message).toEqual(expect.any(String));
   expect(res.body.token).toBeUndefined();
 });
 
+test('TC-07: Account Disattivato (verifica AC-US01-05)', async () => {
+  await User.create(payload({ ruolo: 'Utente', stato: 'Disattivato' }));
+  const res = await login(payload());
+  expect(res.status).toBe(403);
+  expect(res.body.message).toEqual(expect.any(String));
+  expect(res.body.token).toBeUndefined();
+});
 
-test.each(['email', 'telefono'])('AC-US01-06: %s duplicato', async (campo) => {
+test.each(['email', 'telefono'])('TC-08: Conflitto Unicità (verifica AC-US01-06) - %s duplicato', async (campo) => {
   await User.create(payload());
   const altro = payload({
     codiceFiscale: 'VRDLGI50A01L378Y',
