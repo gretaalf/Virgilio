@@ -5,8 +5,14 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
-    // Placeholder finché US-01 non espone una pagina di accesso dedicata.
     component: () => import('@/views/HomeView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    // Pagina di accesso US-01 (spostata da '/' a '/login').
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/Login.vue'),
   },
   {
     path: '/profilo',
@@ -15,10 +21,10 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
   },
   {
-    // Rotta US-03 (già in index.js su feature/us-03, ignorato da Vite perché
-    // esiste index.ts; ripulito in questo merge).
-    path: '/preferenze',
-    name: 'preferenze',
+    // Rotta US-03 (portata dal router/index.js di feature/us-03, eliminato
+    // nel merge; path rinominato in /impostazioni).
+    path: '/impostazioni',
+    name: 'impostazioni',
     component: () => import('@/views/PreferencesView.vue'),
     meta: { requiresAuth: true },
   },
@@ -29,10 +35,10 @@ const router = createRouter({
   routes,
 })
 
-// Rotta protetta: senza JWT di sessione si torna alla home.
+// Rotta protetta: senza JWT di sessione si torna al login.
 router.beforeEach((to) => {
   if (to.meta.requiresAuth && !getToken()) {
-    return { name: 'home' }
+    return { name: 'login' }
   }
   return true
 })

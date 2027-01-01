@@ -59,7 +59,10 @@ function mappaProfilo(utente) {
       nome: utente.nome,
       cognome: utente.cognome,
       codiceFiscale: utente.codiceFiscale,
-      residenza: utente.residenza,
+      // Fallback di sola lettura: i documenti creati dal modello us-01
+      // (user.model.js) salvano 'comuneResidenza', non 'residenza'.
+      // I due schemi restano separati (unificazione rimandata al team).
+      residenza: utente.residenza ?? utente.comuneResidenza,
     },
     recapiti: {
       email: utente.email,

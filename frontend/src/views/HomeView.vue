@@ -2,9 +2,10 @@
 
 <template>
   <main class="home">
-    <h1>Benvenuto in Virgilio</h1>
-    <p>Accedi con SPID o CIE per consultare il tuo profilo.</p>
-    <RouterLink to="/profilo">Vai al profilo</RouterLink>
+    <nav class="menu">
+      <RouterLink to="/profilo">Profilo</RouterLink>
+      <RouterLink to="/impostazioni">Impostazioni</RouterLink>
+    </nav>
   </main>
 </template>
 
@@ -16,8 +17,17 @@
   font-size: 1.2rem;
   line-height: 1.6;
 }
-a {
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.menu a {
+  display: inline-block;
+  min-height: 3.2rem;
   color: #1a4d8f;
   font-weight: 600;
+  font-size: 1.2rem;
 }
 </style>

@@ -52,7 +52,10 @@ function tokenChecker(allowedRoles) {
       ? payload.ruolo
       : (typeof payload.role === 'string' && payload.role.length > 0 ? payload.role : null);
 
-    if (ruolo === null || !ruoliConsentiti.includes(ruolo)) {
+    // Confronto case-insensitive: US-01 firma il ruolo maiuscolo ('Utente'),
+    // gli enumeratore us-02/us-03 usano il minuscolo ('utente').
+    const consentitiLower = ruoliConsentiti.map((r) => String(r).toLowerCase());
+    if (ruolo === null || !consentitiLower.includes(String(ruolo).toLowerCase())) {
       return res.status(403).json({ error: 'Ruolo non autorizzato per questa risorsa' });
     }
 

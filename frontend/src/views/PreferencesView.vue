@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
+import { getToken } from '@/utils/session';
 
 // Payload REST di GET/PUT /api/v1/users/me/preferences (US-03): tutti i campi
 // difensivi, perche' il parsing della response e' difensivo (nullable).
@@ -42,7 +43,9 @@ const messaggioConferma = ref('');
 const messaggioErrore = ref('');
 
 function intestazioni() {
-  const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null;
+  // getToken() sonda sessionStorage e localStorage: Login.vue (us-01)
+  // persiste il JWT in sessionStorage, non in localStorage.
+  const token = getToken();
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),

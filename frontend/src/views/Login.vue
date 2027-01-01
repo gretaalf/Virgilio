@@ -33,6 +33,8 @@
           </button>
         </div>
 
+        <p v-if="statusMessage" role="status" aria-live="polite" class="status-msg">{{ statusMessage }}</p>
+
         <div class="footer-actions">
           <button class="btn-link" @click="showAddettoModal = true">
             Per gli addetti comunali
@@ -145,7 +147,7 @@
               placeholder="es. nome.cognome@example.com" 
               required 
             />
-            <span v-if="conflictField === 'email'" class="error-msg">Email già registrata nel sistema.</span>
+            <span v-if="conflictField === 'email'" role="alert" class="error-msg">Email già registrata nel sistema.</span>
           </div>
 
           <div class="form-group">
@@ -156,7 +158,7 @@
               v-model="formData.telefono" 
               placeholder="es. +393331234567" 
             />
-            <span v-if="conflictField === 'telefono'" class="error-msg">Numero di telefono già registrato nel sistema.</span>
+            <span v-if="conflictField === 'telefono'" role="alert" class="error-msg">Numero di telefono già registrato nel sistema.</span>
           </div>
 
           <div class="form-group checkbox-group">
@@ -166,7 +168,7 @@
             </label>
           </div>
 
-          <div v-if="errorMessage" class="error-banner">
+          <div v-if="errorMessage" role="alert" aria-live="assertive" class="error-banner">
             {{ errorMessage }}
           </div>
 
@@ -181,7 +183,7 @@
       <section v-if="currentStep === 'error_eligibility'" class="card error-card">
         <div class="error-icon">⚠️</div>
         <h2>Accesso Non Consentito</h2>
-        <p class="error-description">
+        <p class="error-description" role="alert" aria-live="assertive">
           {{ eligibilityErrorMsg }}
         </p>
         <div class="action-buttons">
@@ -193,7 +195,7 @@
       <section v-if="currentStep === 'account_blocked'" class="card error-card">
         <div class="error-icon">🚫</div>
         <h2>Account Sospeso o Disattivato</h2>
-        <p class="error-description">
+        <p class="error-description" role="alert" aria-live="assertive">
           Il tuo account risulta attualmente in stato <strong>{{ blockedState }}</strong>. L'accesso ai servizi è temporaneamente bloccato.
         </p>
         <div class="contact-box">
@@ -215,7 +217,7 @@
       <section v-if="currentStep === 'connection_error'" class="card error-card">
         <div class="error-icon">🔌</div>
         <h2>Problema di Connessione</h2>
-        <p class="error-description">
+        <p class="error-description" role="alert" aria-live="assertive">
           Non è stato possibile comunicare con i server del Comune di Trento. Verifica la tua connessione a internet.
         </p>
         <div class="suggestions-box">
@@ -238,7 +240,7 @@
         <p class="welcome-text">
           Sei autenticato con successo tramite SPID/CIE. Da qui potrai accedere ai servizi dedicati, prenotare appuntamenti, richiedere assistenza vocale a Virgilio e gestire le tue pratiche comunali.
         </p>
-        <div class="token-info">
+        <div class="token-info" role="status">
           <small>Token JWT di sessione generato con successo.</small>
         </div>
         <div class="action-buttons">
@@ -263,17 +265,21 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 const currentStep = ref<'login' | 'registration' | 'error_eligibility' | 'account_blocked' | 'connection_error' | 'home_utente' | 'home_addetto'>('login')
 const selectedProvider = ref<'SPID' | 'CIE'>('SPID')
 const showMockModal = ref(false)
 const showAddettoModal = ref(false)
 
-const fontSize = ref<number>(1.1) // dimensione font base leggermente più grande per over 65
+const fontSize = ref<number>(1.2) // dimensione font base: minimo di spec 1.2rem (utenza over 65)
 const highContrast = ref(false)
 
 const privacyAccepted = ref(false)
 const errorMessage = ref('')
+const statusMessage = ref('')
 const eligibilityErrorMsg = ref('')
 const blockedState = ref('')
 const conflictField = ref<string | null>(null)
@@ -312,7 +318,16 @@ const increaseFont = () => {
 }
 
 const decreaseFont = () => {
-  if (fontSize.value > 0.9) fontSize.value -= 0.1
+  if (fontSize.value > 1.2) fontSize.value -= 0.1
+}
+
+// Persiste il JWT emesso da POST /auth/login nella sessionStorage sotto la
+// chiave 'token' (una delle chiavi sondate da utils/session.ts) e torna alla home.
+const persistSessionAndGoHome = (data: any) => {
+  if (data && data.token) {
+    sessionStorage.setItem('token', data.token)
+  }
+  router.push('/')
 }
 
 const simulateAuth = async (scenario: string) => {
@@ -320,6 +335,7 @@ const simulateAuth = async (scenario: string) => {
   showAddettoModal.value = false
   errorMessage.value = ''
   conflictField.value = null
+  statusMessage.value = `Accesso in corso tramite ${selectedProvider.value}...`
 
   let payload: any = {}
 
@@ -417,16 +433,15 @@ const simulateAuth = async (scenario: string) => {
     if (response.status === 200) {
       loggedUser.value = data.user || payload
       userRole.value = loggedUser.value.ruolo || 'Utente'
-      if (userRole.value === 'Addetto') {
-        currentStep.value = 'home_addetto'
-      } else {
-        currentStep.value = 'home_utente'
-      }
+      statusMessage.value = 'Accesso effettuato con successo. Reindirizzo alla home...'
+      persistSessionAndGoHome(data)
     } else if (response.status === 201) {
       loggedUser.value = data.user || payload
       userRole.value = 'Utente'
-      currentStep.value = 'home_utente'
+      statusMessage.value = 'Registrazione completata con successo. Reindirizzo alla home...'
+      persistSessionAndGoHome(data)
     } else if (response.status === 403) {
+      statusMessage.value = ''
       if (scenario === 'account_sospeso') {
         blockedState.value = 'Sospeso'
         userRole.value = 'Utente'
@@ -505,7 +520,8 @@ const submitRegistration = async () => {
     if (response.status === 201 || response.status === 200) {
       loggedUser.value = data.user || payload
       userRole.value = 'Utente'
-      currentStep.value = 'home_utente'
+      statusMessage.value = 'Registrazione completata con successo. Reindirizzo alla home...'
+      persistSessionAndGoHome(data)
     } else if (response.status === 409) {
       conflictField.value = data.field || 'email'
       errorMessage.value = 'Conflitto di unicità: il campo inserito è già registrato nel sistema.'
@@ -532,6 +548,7 @@ const retryLastAction = () => {
 }
 
 const logout = () => {
+  sessionStorage.removeItem('token')
   loggedUser.value = null
   currentStep.value = 'login'
 }
@@ -564,7 +581,7 @@ const logout = () => {
 
 .subtitle {
   margin: 0.2rem 0 0 0;
-  font-size: 1rem;
+  font-size: 1.2rem;
   opacity: 0.9;
 }
 
@@ -581,7 +598,7 @@ const logout = () => {
   border-radius: 6px;
   cursor: pointer;
   font-weight: bold;
-  font-size: 1rem;
+  font-size: 1.2rem;
 }
 
 .acc-btn:hover {
@@ -665,7 +682,7 @@ h2 {
   background: none;
   border: none;
   color: #00796b;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   font-weight: bold;
   cursor: pointer;
   text-decoration: underline;
@@ -712,7 +729,7 @@ h2 {
   border-radius: 8px;
   text-align: left;
   cursor: pointer;
-  font-size: 1rem;
+  font-size: 1.2rem;
   color: #2e7d32;
   transition: background-color 0.2s;
 }
@@ -756,7 +773,7 @@ h2 {
 
 .form-group label {
   font-weight: bold;
-  font-size: 0.95rem;
+  font-size: 1.2rem;
   color: #37474f;
 }
 
@@ -764,7 +781,7 @@ h2 {
   padding: 0.8rem;
   border: 1px solid #b0bec5;
   border-radius: 6px;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
 }
 
 .readonly-group input {
@@ -789,7 +806,7 @@ h2 {
 
 .error-msg {
   color: #c62828;
-  font-size: 0.9rem;
+  font-size: 1.2rem;
   font-weight: bold;
 }
 
@@ -840,7 +857,7 @@ h2 {
 }
 
 .error-description {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   color: #37474f;
   line-height: 1.6;
   margin-bottom: 1.5rem;
@@ -879,7 +896,7 @@ h2 {
   padding: 0.4rem 0.9rem;
   border-radius: 20px;
   font-weight: bold;
-  font-size: 0.95rem;
+  font-size: 1.2rem;
   margin-bottom: 1.5rem;
 }
 
@@ -889,7 +906,7 @@ h2 {
 }
 
 .welcome-text {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   line-height: 1.7;
   color: #37474f;
   margin-bottom: 2rem;
@@ -902,6 +919,31 @@ h2 {
   border-radius: 6px;
   margin-bottom: 2rem;
   color: #78909c;
+}
+
+/* Accessibilita' di spec (utenza over 65): bottoni grandi e outline di focus ben visibile */
+button {
+  min-height: 3.2rem;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 4px solid #004d40;
+  outline-offset: 2px;
+}
+
+.high-contrast button:focus-visible,
+.high-contrast input:focus-visible,
+.high-contrast a:focus-visible {
+  outline-color: #ffff00;
+}
+
+.status-msg {
+  font-size: 1.2rem;
+  color: #00695c;
+  text-align: center;
+  margin: 0 0 1.5rem;
 }
 
 /* Alto Contrasto Mode */

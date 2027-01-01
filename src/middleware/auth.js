@@ -19,7 +19,9 @@ function tokenChecker(req, res, next) {
 function requireRole(ruoloRichiesto) {
   return (req, res, next) => {
     const utente = req.loggedUser || {};
-    if (utente.ruolo !== ruoloRichiesto && utente.role !== ruoloRichiesto) {
+    // Confronto case-insensitive: US-01 firma 'Utente', guard usa 'utente'.
+    const corrente = String(utente.ruolo ?? utente.role ?? '').toLowerCase();
+    if (corrente !== String(ruoloRichiesto).toLowerCase()) {
       return res.status(403).json({ error: 'Ruolo non autorizzato' });
     }
     return next();
