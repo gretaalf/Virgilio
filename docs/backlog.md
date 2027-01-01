@@ -7,7 +7,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | **US-01** | Registrarsi e accedere con SPID o CIE, con verifica di idoneità (età ≥ 65 anni, residenza a Trento) | `autenticazione` | RF1 | UC-01 | - | 1 | 8 | Sprint 1 | TODO |
 | **US-02** | Consultare e modificare il profilo (dati anagrafici in sola lettura) | `profilo-impostazioni` | RF2.1 | UC-02 | US-01 | 2 | 3 | Sprint 1 | TODO |
-| **US-03** | Gestire le preferenze su promemoria e report giornaliero | `profilo-impostazioni` | RF2.2 | UC-02 | US-01 | 3 | 3 | Sprint 1 | TODO |
+| **US-03** | Gestire le preferenze su promemoria e report giornaliero | `profilo-impostazioni` | RF2.2 | UC-02 | US-01 | 3 | 3 | Sprint 1 | DONE |
 | **US-24** | Gestire gli account di utenti e addetti del Comune (amministratore) | `amministrazione-sistema` | RF15 | UC-15 | US-01 | 24 | 5 | Sprint 1 | TODO |
 | **US-04** | Dialogare con l'assistente virtuale a voce o per testo | `assistente-virtuale` | RF3 | UC-03 | US-01 | 4 | 8 | Sprint 2 | TODO |
 | **US-05** | Consultare gli eventi del calendario per periodo | `calendario` | RF4.1 | UC-04 | US-01 | 5 | 3 | Sprint 2 | TODO |

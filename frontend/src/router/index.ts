@@ -14,6 +14,14 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/ProfileView.vue'),
     meta: { requiresAuth: true },
   },
+  {
+    // Rotta US-03 (già in index.js su feature/us-03, ignorato da Vite perché
+    // esiste index.ts; ripulito in questo merge).
+    path: '/preferenze',
+    name: 'preferenze',
+    component: () => import('@/views/PreferencesView.vue'),
+    meta: { requiresAuth: true },
+  },
 ]
 
 const router = createRouter({
