@@ -10,6 +10,117 @@ servers:
     description: Localhost
 
 paths:
+  /api/v1/admin/staff:
+    post:
+      summary: "Creazione account addetto comunale (RF15.1)"
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - codiceFiscale
+                - email
+                - nome
+                - cognome
+              properties:
+                codiceFiscale:
+                  type: string
+                email:
+                  type: string
+                nome:
+                  type: string
+                cognome:
+                  type: string
+                role:
+                  type: string
+                  default: "staff"
+      responses:
+        '201':
+          description: Addetto creato con successo
+        '400':
+          description: Dati non validi o mancanti
+        '409':
+          description: Conflitto (es. codice fiscale o email già esistenti)
+
+  /api/v1/admin/users/{id}:
+    patch:
+      summary: "Modifica recapiti non anagrafici o stato utente (RF15.2)"
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                telefono:
+                  type: string
+                active:
+                  type: boolean
+      responses:
+        '200':
+          description: Account utente aggiornato
+        '404':
+          description: Utente non trovato
+
+    delete:
+      summary: "Eliminazione account utente con conformità GDPR (RF15.2)"
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account eliminato e dati personali rimossi
+        '404':
+          description: Utente non trovato
+
+  /api/v1/admin/audit-logs:
+    get:
+      summary: "Consultazione registro delle operazioni amministrative (RF15.3)"
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Elenco dei log di audit recuperato con successo
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                    adminId:
+                      type: string
+                    actionType:
+                      type: string
+                    targetAccountId:
+                      type: string
+                    timestamp:
+                      type: string
+                      format: date-time
+                    details:
+                      type: string
+
   /users/me/preferences:
     get:
       summary: "Restituisce le preferenze attuali dell'utente autenticato (US-03)"
